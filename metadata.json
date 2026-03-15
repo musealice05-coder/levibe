@@ -1,0 +1,5 @@
+{
+  "name": "Zara Fashion Store",
+  "description": "A minimal fashion store UI featuring a masonry grid of products and a sticky navigation bar.",
+  "requestFramePermissions": []
+}
