@@ -4,7 +4,7 @@ import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
 
 const CATEGORIES = ['New Arrivals', 'Women', 'Men', 'Accessories', 'Sales'];
 
-const COLOR_HEX_MAP = {
+const COLOR_HEX_MAP: Record<string, string> = {
   'White': '#ffffff',
   'Black': '#111111',
   'Burgundy': '#5c0a1a',
@@ -23,7 +23,7 @@ const COLOR_HEX_MAP = {
   'Pink': '#ffc0cb'
 };
 
-const getAvailableColors = (mainColor) => {
+const getAvailableColors = (mainColor: string) => {
   if (mainColor === 'Black') return ['Black', 'White', 'Heather Gray'];
   if (mainColor === 'White') return ['White', 'Black', 'Navy'];
   return [mainColor, 'Black', 'White'];
@@ -32,7 +32,7 @@ const getAvailableColors = (mainColor) => {
 const SLOT_ABBR = { head: 'head', top: 'top', accessory: 'accessory', bottom: 'bottom', shoes: 'shoes' };
 const SLOT_ORDER = ['head', 'top', 'accessory', 'bottom', 'shoes'];
 
-const RPGSlotIcons = {
+const RPGSlotIcons: any = {
   head: () => <svg viewBox="0 0 24 24" stroke="currentColor" fill="currentColor" fillOpacity="0.03" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8 md:w-12 md:h-12 text-gray-200"><path d="M6 14v-4a6 6 0 0 1 12 0v4" /><path d="M4 14h16v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3z" /><circle cx="12" cy="4" r="1.5" /></svg>,
   top: () => <svg viewBox="0 0 24 24" stroke="currentColor" fill="currentColor" fillOpacity="0.03" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8 md:w-12 md:h-12 text-gray-200"><path d="M5 8l4-3h6l4 3v5h-3v8H8v-8H5z" /><path d="M10 5l2 3 2-3" /></svg>,
   accessory: () => <svg viewBox="0 0 24 24" stroke="currentColor" fill="currentColor" fillOpacity="0.03" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8 md:w-12 md:h-12 text-gray-200"><circle cx="12" cy="14" r="5" /><path d="M12 5l-2.5 4.5h5z" /></svg>,
@@ -54,7 +54,7 @@ const playEquipSound = () => {
   audio.play().catch(e => console.log("Audio blocked:", e));
 };
 
-const THAI_DICT = {
+const THAI_DICT: any = {
   'เสื้อยืด': ['tee', 't-shirt', 'crewneck'],
   'เสื้อเชิ้ต': ['shirt', 'button', 'oxford', 'blouse'],
   'เสื้อคลุม': ['jacket', 'blazer', 'overshirt'],
@@ -125,9 +125,9 @@ const THAI_DICT = {
 
 const THAI_DICT_KEYS = Object.keys(THAI_DICT).sort((a, b) => b.length - a.length);
 
-const getSearchTokens = (query) => {
+const getSearchTokens = (query: string) => {
   let q = query.toLowerCase();
-  let matchedGroups = [];
+  let matchedGroups: string[][] = [];
   let tempQ = q;
 
   THAI_DICT_KEYS.forEach(thaiWord => {
@@ -154,44 +154,46 @@ const getSearchTokens = (query) => {
 const TRENDING_SEARCHES = ["Oversized Blazer", "Leather Jacket", "กางเกงยีนส์ผู้ชาย", "หมวกไหมพรมสีดำ", "รองเท้าบูทหนัง"];
 
 export default function App() {
-  const [products, setProducts] = useState([]);
+  const [products, setProducts] = useState<any[]>([]);
   const [isLoadingProducts, setIsLoadingProducts] = useState(true);
 
   const [currentView, setCurrentView] = useState('shop'); 
-  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [selectedProduct, setSelectedProduct] = useState<any>(null);
   const [activeCategory, setActiveCategory] = useState('New Arrivals');
-  const [wishlist, setWishlist] = useState([]);
+  const [wishlist, setWishlist] = useState<any[]>([]);
   const [isScrolled, setIsScrolled] = useState(false);
   
-  const [dockItems, setDockItems] = useState({ head: null, top: null, accessory: null, bottom: null, shoes: null });
-  const [selectedSlots, setSelectedSlots] = useState({ head: false, top: false, accessory: false, bottom: false, shoes: false });
-  const [userLockedSlots, setUserLockedSlots] = useState({ head: false, top: false, accessory: false, bottom: false, shoes: false });
+  const [dockItems, setDockItems] = useState<any>({ head: null, top: null, accessory: null, bottom: null, shoes: null });
+  const [selectedSlots, setSelectedSlots] = useState<any>({ head: false, top: false, accessory: false, bottom: false, shoes: false });
+  const [userLockedSlots, setUserLockedSlots] = useState<any>({ head: false, top: false, accessory: false, bottom: false, shoes: false });
 
   const [isSpinning, setIsSpinning] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
   const [isInputHovered, setIsInputHovered] = useState(false);
+  
+  // 2. วาง 2 บรรทัดที่เคยพัง ไว้ตรงนี้ครับ (เพิ่ม <any> ให้กับ useRef ด้วย)
   const [isInputFocused, setIsInputFocused] = useState(false);
-  const mobileInputRef = useRef(null);
+  const mobileInputRef = useRef<any>(null);
 
   const [aiMessage, setAiMessage] = useState("");
   const [showNotification, setShowNotification] = useState(false);
-  const [hoveredSlot, setHoveredSlot] = useState(null);
+  const [hoveredSlot, setHoveredSlot] = useState<string | null>(null);
   const [showSummary, setShowSummary] = useState(false); 
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [cartItems, setCartItems] = useState([]);
+  const [cartItems, setCartItems] = useState<any[]>([]);
 
   const [detailSize, setDetailSize] = useState('M');
   const [isDescExpanded, setIsDescExpanded] = useState(false); 
-  const [openAccordion, setOpenAccordion] = useState(null); 
-  const [hoveredEquipProductId, setHoveredEquipProductId] = useState(null);
+  const [openAccordion, setOpenAccordion] = useState<string | null>(null); 
+  const [hoveredEquipProductId, setHoveredEquipProductId] = useState<any>(null);
 
-  const [savedVibes, setSavedVibes] = useState([]);
-  const [expandedVibeId, setExpandedVibeId] = useState(null); 
-  const [expandedCartVibes, setExpandedCartVibes] = useState([]);
+  const [savedVibes, setSavedVibes] = useState<any[]>([]);
+  const [expandedVibeId, setExpandedVibeId] = useState<any>(null); 
+  const [expandedCartVibes, setExpandedCartVibes] = useState<any[]>([]);
   
-  const [lastSpunSlots, setLastSpunSlots] = useState([]);
+  const [lastSpunSlots, setLastSpunSlots] = useState<any[]>([]);
   const [isManualOverride, setIsManualOverride] = useState(false);
-  const [activeSpunSlots, setActiveSpunSlots] = useState([]);
+  const [activeSpunSlots, setActiveSpunSlots] = useState<any[]>([]);
 
   const [isDockExpanded, setIsDockExpanded] = useState(true);
   const [sessionId, setSessionId] = useState('');
@@ -201,18 +203,18 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeSearchQuery, setActiveSearchQuery] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
-  const [recentSearches, setRecentSearches] = useState([]);
-  const searchInputRef = useRef(null);
-  const searchContainerRef = useRef(null);
+  const [recentSearches, setRecentSearches] = useState<any[]>([]);
+  const searchInputRef = useRef<any>(null);
+  const searchContainerRef = useRef<any>(null);
 
   const [currentVibeName, setCurrentVibeName] = useState("");
-  const [previousSpunItems, setPreviousSpunItems] = useState({});
+  const [previousSpunItems, setPreviousSpunItems] = useState<any>({});
 
   // 🔴 States สำหรับระบบ Filter
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [filterSort, setFilterSort] = useState('recommended'); 
   const [filterPrice, setFilterPrice] = useState('all'); 
-  const [filterColors, setFilterColors] = useState([]);
+  const [filterColors, setFilterColors] = useState<string[]>([]);
 
   // 🔴 States สำหรับ Prototype Announcement Banner
   const [showPrototypeBanner, setShowPrototypeBanner] = useState(true);
@@ -230,7 +232,7 @@ export default function App() {
     return () => clearInterval(interval);
   }, [showPrototypeBanner, isPrototypeBannerOpen]);
 
-  const prototypeContent = {
+  const prototypeContent: any = {
     en: {
       subtitle: "Design Concept",
       title: "Welcome to LE VIBE Prototype",
@@ -289,7 +291,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const handleClickOutside = (event) => {
+    const handleClickOutside = (event: any) => {
       if (searchContainerRef.current && !searchContainerRef.current.contains(event.target)) {
         setIsSearchFocused(false);
       }
@@ -298,7 +300,7 @@ export default function App() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const trackUserAction = async (actionType, productName = null, query = null) => {
+  const trackUserAction = async (actionType: string, productName: string | null = null, query: string | null = null) => {
     if (!sessionId) return;
     try {
       await fetch('https://musealice05-levibe-backend.hf.space/api/track', {
@@ -354,7 +356,7 @@ export default function App() {
     return () => clearTimeout(hideTimer);
   }, [showNotification]);
 
-  const executeSearch = (query) => {
+  const executeSearch = (query: string) => {
     const trimmedQuery = query.trim();
     if (!trimmedQuery) return;
 
@@ -373,7 +375,7 @@ export default function App() {
     if (searchInputRef.current) searchInputRef.current.blur();
   };
 
-  const removeRecentSearch = (e, queryToRemove) => {
+  const removeRecentSearch = (e: any, queryToRemove: string) => {
     e.stopPropagation();
     const updatedRecents = recentSearches.filter(q => q !== queryToRemove);
     setRecentSearches(updatedRecents);
@@ -386,7 +388,7 @@ export default function App() {
     if (searchInputRef.current) searchInputRef.current.focus();
   };
 
-  const handleProductClick = (product) => {
+  const handleProductClick = (product: any) => {
     trackUserAction("view", product.name);
     
     setSelectedProduct(product);
@@ -396,7 +398,7 @@ export default function App() {
     setCurrentView('detail');
   };
 
-  const handleAddToCart = (e, product) => {
+  const handleAddToCart = (e: any, product: any) => {
     e?.stopPropagation();
     trackUserAction("cart", product.name);
     
@@ -429,7 +431,7 @@ export default function App() {
           quantity: 1
        };
        setCartItems(prev => [...prev, newVibe]);
-       setSelectedSlots(prev => {
+       setSelectedSlots((prev: any) => {
           const next = { ...prev };
           Object.keys(SLOT_ABBR).forEach(slot => {
              if(dockItems[slot]) next[slot] = true;
@@ -456,15 +458,15 @@ export default function App() {
     }
   };
 
-  const addToMixMatch = (e, product) => {
+  const addToMixMatch = (e: any, product: any) => {
     e?.stopPropagation();
     playEquipSound(); 
     setIsManualOverride(true);
     setCurrentVibeName(""); 
     setPreviousSpunItems({});
-    setDockItems(prev => ({ ...prev, [product.slot]: product }));
-    setSelectedSlots(prev => ({ ...prev, [product.slot]: true }));
-    setUserLockedSlots(prev => ({ ...prev, [product.slot]: true }));
+    setDockItems((prev: any) => ({ ...prev, [product.slot]: product }));
+    setSelectedSlots((prev: any) => ({ ...prev, [product.slot]: true }));
+    setUserLockedSlots((prev: any) => ({ ...prev, [product.slot]: true }));
     
     setAiMessage(`ติดตั้ง ${product.slot.toUpperCase()} แล้ว`);
     setShowNotification(true);
@@ -472,30 +474,30 @@ export default function App() {
     setIsDockExpanded(true);
   };
 
-  const toggleSlotSelection = (slot) => {
+  const toggleSlotSelection = (slot: string) => {
     if (!dockItems[slot]) return;
     setIsManualOverride(true);
     setCurrentVibeName(""); 
     setPreviousSpunItems({});
     
-    setSelectedSlots(prev => {
+    setSelectedSlots((prev: any) => {
       const next = { ...prev, [slot]: !prev[slot] };
       setUserLockedSlots(next); 
       return next;
     });
   };
 
-  const clearSlot = (e, slot) => {
+  const clearSlot = (e: any, slot: string) => {
     e.stopPropagation();
     setIsManualOverride(true);
     setCurrentVibeName(""); 
     setPreviousSpunItems({});
-    setDockItems(prev => ({ ...prev, [slot]: null }));
-    setSelectedSlots(prev => ({ ...prev, [slot]: false }));
-    setUserLockedSlots(prev => ({ ...prev, [slot]: false }));
+    setDockItems((prev: any) => ({ ...prev, [slot]: null }));
+    setSelectedSlots((prev: any) => ({ ...prev, [slot]: false }));
+    setUserLockedSlots((prev: any) => ({ ...prev, [slot]: false }));
   };
 
-  const handlePromptChange = (e) => {
+  const handlePromptChange = (e: any) => {
     setAiPrompt(e.target.value);
     setPreviousSpunItems({});
   };
@@ -514,12 +516,12 @@ export default function App() {
     setShowNotification(true);
   };
 
-  const loadVibeToDock = (vibeItems, vibeName = "") => {
+  const loadVibeToDock = (vibeItems: any[], vibeName = "") => {
     setIsManualOverride(true);
     setLastSpunSlots([]);
     setPreviousSpunItems({});
-    const newDock = { head: null, top: null, accessory: null, bottom: null, shoes: null };
-    const newSelected = { head: false, top: false, accessory: false, bottom: false, shoes: false };
+    const newDock: any = { head: null, top: null, accessory: null, bottom: null, shoes: null };
+    const newSelected: any = { head: false, top: false, accessory: false, bottom: false, shoes: false };
     vibeItems.forEach(item => {
       newDock[item.slot] = item;
       newSelected[item.slot] = true;
@@ -548,7 +550,7 @@ export default function App() {
     setActiveSpunSlots(slotsToSpin); 
 
     const interval = setInterval(() => {
-      setDockItems(prev => {
+      setDockItems((prev: any) => {
         const next = { ...prev };
         slotsToSpin.forEach(slot => {
             const slotProducts = products.filter(p => p.slot === slot);
@@ -562,7 +564,7 @@ export default function App() {
 
     try {
         const targetGender = activeCategory === 'Men' ? 'Men' : 'Women';
-        const lockedItems = {};
+        const lockedItems: any = {};
         Object.keys(SLOT_ABBR).forEach(slot => {
           if (userLockedSlots[slot] && dockItems[slot]) {
             lockedItems[slot] = dockItems[slot].id;
@@ -570,7 +572,7 @@ export default function App() {
         });
 
         const isReroll = Object.keys(previousSpunItems).length > 0;
-        const excludeItems = {};
+        const excludeItems: any = {};
         if (isReroll) {
             slotsToSpin.forEach(slot => {
                if (previousSpunItems[slot]) excludeItems[slot] = previousSpunItems[slot];
@@ -644,15 +646,15 @@ export default function App() {
     }
   };
 
-  const updateCartQuantity = (id, delta, selectedSize, type, parentVibeId = null) => {
+  const updateCartQuantity = (id: string, delta: number, selectedSize: string, type: string, parentVibeId: string | null = null) => {
     setCartItems(prev => prev.map(item => {
       if (parentVibeId && item.type === 'vibe' && item.id === parentVibeId) {
-         const newSubItems = item.items.map(sub => {
+         const newSubItems = item.items.map((sub: any) => {
             if (sub.id === id && sub.selectedSize === selectedSize) {
                return { ...sub, quantity: Math.max(0, (sub.quantity || 1) + delta) };
             }
             return sub;
-         }).filter(sub => sub.quantity > 0);
+         }).filter((sub: any) => sub.quantity > 0);
          if (newSubItems.length === 0) return null; 
          return { ...item, items: newSubItems };
       }
@@ -665,11 +667,11 @@ export default function App() {
     }).filter(Boolean));
   };
 
-  const removeCartItem = (id, selectedSize, type, parentVibeId = null) => {
+  const removeCartItem = (id: string, selectedSize: string | null, type: string, parentVibeId: string | null = null) => {
     setCartItems(prev => prev.map(item => {
        if (type === 'vibe-whole' && item.id === id) return null; 
        if (parentVibeId && item.type === 'vibe' && item.id === parentVibeId) {
-          const newSubItems = item.items.filter(sub => !(sub.id === id && sub.selectedSize === selectedSize));
+          const newSubItems = item.items.filter((sub: any) => !(sub.id === id && sub.selectedSize === selectedSize));
           if (newSubItems.length === 0) return null;
           return { ...item, items: newSubItems };
        }
@@ -680,12 +682,12 @@ export default function App() {
     }).filter(Boolean));
   };
 
-  const toggleWishlist = (e, productId) => {
+  const toggleWishlist = (e: any, productId: string) => {
     e?.stopPropagation();
     setWishlist((prev) => prev.includes(productId) ? prev.filter(id => id !== productId) : [...prev, productId]);
   };
 
-  const toggleExpandCartVibe = (vibeId) => {
+  const toggleExpandCartVibe = (vibeId: string) => {
      setExpandedCartVibes(prev => prev.includes(vibeId) ? prev.filter(id => id !== vibeId) : [...prev, vibeId]);
   };
 
@@ -698,7 +700,7 @@ export default function App() {
     setFilterColors([]);
   };
 
-  const toggleColorFilter = (color) => {
+  const toggleColorFilter = (color: string) => {
     setFilterColors(prev => prev.includes(color) ? prev.filter(c => c !== color) : [...prev, color]);
   };
 
@@ -741,14 +743,14 @@ export default function App() {
   }
 
   // 🔴 4. Apply Sorting
-  const getGenderWeight = (gender, activeCat) => {
+  const getGenderWeight = (gender: string, activeCat: string) => {
       if (activeCat === 'Women') return gender === 'Women' ? 1 : 2;
       if (activeCat === 'Men') return gender === 'Men' ? 1 : 2;
       if (gender === 'Women') return 1;
       if (gender === 'Men') return 2;
       return 3; 
   };
-  const getSubCategoryWeight = (product) => {
+  const getSubCategoryWeight = (product: any) => {
       const n = product.name.toLowerCase();
       if (product.slot === 'top') return 1; 
       if (product.slot === 'bottom') return 2; 
@@ -787,7 +789,7 @@ export default function App() {
   const dockTotal = Object.keys(dockItems).reduce((sum, slot) => sum + (dockItems[slot] ? dockItems[slot].price : 0), 0);
   const fullSetPotentialPrice = Math.floor(dockTotal * 0.75);
 
-  const lookbookGridItems = [];
+  const lookbookGridItems: any[] = [];
   if (currentView === 'lookbook') {
     savedVibes.forEach(vibe => {
       if (expandedVibeId === vibe.id) {
@@ -822,7 +824,7 @@ export default function App() {
   const currentSuggestions = getSuggestions();
 
   const renderMasonryColumns = () => {
-    const cols = Array.from({ length: masonryCols }, () => []);
+    const cols: any[][] = Array.from({ length: masonryCols }, () => []);
     currentlyVisibleProducts.forEach((product, index) => {
       if (product) cols[index % masonryCols].push(product);
     });
@@ -886,7 +888,7 @@ export default function App() {
 
   const staggerContainer = { hidden: { height: 0, opacity: 0 }, visible: { height: 'auto', opacity: 1, transition: { height: { duration: 0.4, ease: "easeOut" }, staggerChildren: 0.15 } } };
   const staggerItem = { hidden: { y: -20, opacity: 0, scale: 0.95 }, visible: { y: 0, opacity: 1, scale: 1, transition: { type: "spring", stiffness: 200, damping: 20 } } };
-  const lookbookDropInVariants = { hidden: { y: -15, opacity: 0, scale: 0.98 }, visible: (custom) => ({ y: 0, opacity: 1, scale: 1, transition: { delay: custom * 0.12, type: "spring", stiffness: 250, damping: 25 } }) };
+  const lookbookDropInVariants = { hidden: { y: -15, opacity: 0, scale: 0.98 }, visible: (custom: number) => ({ y: 0, opacity: 1, scale: 1, transition: { delay: custom * 0.12, type: "spring", stiffness: 250, damping: 25 } }) };
 
   // 🔴 Apple Style Bento Grid Animations
   const bentoContainer = { 
@@ -898,15 +900,17 @@ export default function App() {
     visible: { y: 0, opacity: 1, scale: 1, transition: { duration: 1, ease: [0.16, 1, 0.3, 1] } } 
   };
 
+  // 🔴 แก้ไข pushClass ให้ทำงานดันจอเฉพาะตอนเปิด Cart (isCartOpen) และดันด้วยระยะ 560px
   const pushClass = isCartOpen ? "-translate-x-full md:-translate-x-[560px]" : "translate-x-0";
+  // ปรับให้ใช้ transition-all เพื่อให้ตอนปิด/เปิด Banner ขยับตัว Top อย่างสมูท
   const transitionClass = "transition-all duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)]";
 
-  const cartTotalItems = cartItems.reduce((total, item) => item.type === 'vibe' ? total + item.items.reduce((s, sub) => s + (sub.quantity || 1), 0) * (item.quantity || 1) : total + item.quantity, 0);
-  const cartRawTotal = cartItems.reduce((total, item) => item.type === 'vibe' ? total + item.items.reduce((s, sub) => s + ((sub.originalPrice || sub.price) * (sub.quantity || 1)), 0) * (item.quantity || 1) : total + ((item.originalPrice || item.price) * item.quantity), 0);
-  const cartItemDiscounts = cartItems.reduce((total, item) => item.type === 'vibe' ? total + item.items.reduce((s, sub) => s + (sub.originalPrice ? (sub.originalPrice - sub.price) * (sub.quantity || 1) : 0), 0) * (item.quantity || 1) : total + (item.originalPrice ? (item.originalPrice - item.price) * item.quantity : 0), 0);
+  const cartTotalItems = cartItems.reduce((total, item) => item.type === 'vibe' ? total + item.items.reduce((s: any, sub: any) => s + (sub.quantity || 1), 0) * (item.quantity || 1) : total + item.quantity, 0);
+  const cartRawTotal = cartItems.reduce((total, item) => item.type === 'vibe' ? total + item.items.reduce((s: any, sub: any) => s + ((sub.originalPrice || sub.price) * (sub.quantity || 1)), 0) * (item.quantity || 1) : total + ((item.originalPrice || item.price) * item.quantity), 0);
+  const cartItemDiscounts = cartItems.reduce((total, item) => item.type === 'vibe' ? total + item.items.reduce((s: any, sub: any) => s + (sub.originalPrice ? (sub.originalPrice - sub.price) * (sub.quantity || 1) : 0), 0) * (item.quantity || 1) : total + (item.originalPrice ? (item.originalPrice - item.price) * item.quantity : 0), 0);
   const cartVibeDiscounts = cartItems.reduce((total, item) => {
     if (item.type === 'vibe') {
-      const itemCurrentTotal = item.items.reduce((s, sub) => s + (sub.price * (sub.quantity || 1)), 0);
+      const itemCurrentTotal = item.items.reduce((s: any, sub: any) => s + (sub.price * (sub.quantity || 1)), 0);
       return total + (itemCurrentTotal - Math.floor(itemCurrentTotal * 0.75)) * (item.quantity || 1);
     }
     return total;
@@ -940,6 +944,7 @@ export default function App() {
           >
             <div className="flex items-center justify-center w-full relative px-10">
               
+              {/* แอนิเมชันสลับข้อความ - ไร้ไอคอน เน้นตัวหนังสือเพียวๆ */}
               <div className="relative overflow-hidden h-5 flex-1 max-w-[280px] sm:max-w-[450px] flex items-center justify-center">
                  <AnimatePresence mode="wait">
                     <motion.span
@@ -960,6 +965,7 @@ export default function App() {
 
               {isPrototypeBannerOpen ? <ChevronUp size={12} className="ml-1 md:ml-2 shrink-0 text-gray-400" /> : <ChevronDown size={12} className="ml-1 md:ml-2 shrink-0 text-gray-400" />}
 
+              {/* 🔴 Close Banner Button */}
               <button 
                 onClick={(e) => {
                   e.stopPropagation();
@@ -987,6 +993,7 @@ export default function App() {
           >
             <div className="max-w-[1200px] mx-auto p-6 sm:p-10 md:p-16 relative min-h-full">
                
+               {/* ปุ่มสลับภาษา (Manual Toggle) */}
                <div className="absolute top-6 right-6 md:top-12 md:right-12 z-20">
                   <div className="flex gap-4">
                      <button onClick={(e) => { e.stopPropagation(); setPrototypeLang('en'); }} className={`text-[11px] font-bold uppercase tracking-widest transition-colors duration-300 hover:text-black ${prototypeLang === 'en' ? 'text-black border-b-[1.5px] border-black pb-1' : 'text-gray-400'}`}>EN</button>
@@ -994,37 +1001,43 @@ export default function App() {
                   </div>
                </div>
 
+               {/* Bento Grid Layout */}
                <motion.div 
-                  variants={bentoContainer} 
-                  initial="hidden" 
-                  animate="visible"
-                  className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 pt-8 pb-32"
+                 variants={bentoContainer} 
+                 initial="hidden" 
+                 animate="visible"
+                 className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 pt-8 pb-32"
                >
-                  <motion.div variants={bentoCard} className="col-span-1 md:col-span-3 flex flex-col justify-end pt-8 pb-6 md:pb-12 pr-12 md:pr-0">
-                     <h2 className="text-4xl sm:text-6xl md:text-7xl lg:text-[5rem] font-semibold tracking-tighter text-black leading-[1.05]">{promoText.title}</h2>
-                     <p className="mt-6 md:mt-8 text-lg sm:text-xl md:text-2xl text-[#86868b] font-medium max-w-3xl leading-relaxed">{promoText.desc}</p>
-                  </motion.div>
+                 {/* Intro Section - Col Span Full */}
+                 <motion.div variants={bentoCard} className="col-span-1 md:col-span-3 flex flex-col justify-end pt-8 pb-6 md:pb-12 pr-12 md:pr-0">
+                    <h2 className="text-4xl sm:text-6xl md:text-7xl lg:text-[5rem] font-semibold tracking-tighter text-black leading-[1.05]">{promoText.title}</h2>
+                    <p className="mt-6 md:mt-8 text-lg sm:text-xl md:text-2xl text-[#86868b] font-medium max-w-3xl leading-relaxed">{promoText.desc}</p>
+                 </motion.div>
 
-                  <motion.div variants={bentoCard} className="col-span-1 md:col-span-2 bg-[#f5f5f7] rounded-[2rem] md:rounded-[3rem] p-8 md:p-12 flex flex-col justify-between min-h-[350px] md:min-h-[450px]">
-                     <h3 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tighter text-black max-w-sm leading-[1.1]">{promoText.feat1_title}</h3>
-                     <p className="text-sm md:text-lg text-[#86868b] font-medium mt-16 max-w-xl leading-relaxed">{promoText.feat1_desc}</p>
-                  </motion.div>
+                 {/* Feature 1: Smart Personalization - Large Square */}
+                 <motion.div variants={bentoCard} className="col-span-1 md:col-span-2 bg-[#f5f5f7] rounded-[2rem] md:rounded-[3rem] p-8 md:p-12 flex flex-col justify-between min-h-[350px] md:min-h-[450px]">
+                    <h3 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tighter text-black max-w-sm leading-[1.1]">{promoText.feat1_title}</h3>
+                    <p className="text-sm md:text-lg text-[#86868b] font-medium mt-16 max-w-xl leading-relaxed">{promoText.feat1_desc}</p>
+                 </motion.div>
 
-                  <motion.div variants={bentoCard} className="col-span-1 bg-[#f5f5f7] rounded-[2rem] md:rounded-[3rem] p-8 md:p-12 flex flex-col justify-between min-h-[350px] md:min-h-[450px]">
-                     <h3 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tighter text-black leading-[1.1]">{promoText.feat2_title}</h3>
-                     <p className="text-sm md:text-lg text-[#86868b] font-medium mt-16 leading-relaxed">{promoText.feat2_desc}</p>
-                  </motion.div>
+                 {/* Feature 2: Fit Check - Tall Rectangle */}
+                 <motion.div variants={bentoCard} className="col-span-1 bg-[#f5f5f7] rounded-[2rem] md:rounded-[3rem] p-8 md:p-12 flex flex-col justify-between min-h-[350px] md:min-h-[450px]">
+                    <h3 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tighter text-black leading-[1.1]">{promoText.feat2_title}</h3>
+                    <p className="text-sm md:text-lg text-[#86868b] font-medium mt-16 leading-relaxed">{promoText.feat2_desc}</p>
+                 </motion.div>
 
-                  <motion.div variants={bentoCard} className="col-span-1 md:col-span-3 bg-[#f5f5f7] rounded-[2rem] md:rounded-[3rem] p-8 md:p-12 flex flex-col md:flex-row justify-between items-start md:items-end min-h-[300px] md:min-h-[380px] gap-12 md:gap-8">
-                     <h3 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tighter text-black max-w-md leading-[1.1]">{promoText.feat3_title}</h3>
-                     <p className="text-sm md:text-lg text-[#86868b] font-medium max-w-2xl leading-relaxed">{promoText.feat3_desc}</p>
-                  </motion.div>
+                 {/* Feature 3: Gamified Experience - Wide Rectangle */}
+                 <motion.div variants={bentoCard} className="col-span-1 md:col-span-3 bg-[#f5f5f7] rounded-[2rem] md:rounded-[3rem] p-8 md:p-12 flex flex-col md:flex-row justify-between items-start md:items-end min-h-[300px] md:min-h-[380px] gap-12 md:gap-8">
+                    <h3 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tighter text-black max-w-md leading-[1.1]">{promoText.feat3_title}</h3>
+                    <p className="text-sm md:text-lg text-[#86868b] font-medium max-w-2xl leading-relaxed">{promoText.feat3_desc}</p>
+                 </motion.div>
 
-                  <motion.div variants={bentoCard} className="col-span-1 md:col-span-3 flex justify-center mt-8 md:mt-12">
-                     <button onClick={() => setIsPrototypeBannerOpen(false)} className="px-10 py-5 bg-black text-white text-[11px] md:text-sm font-bold uppercase tracking-widest rounded-full hover:scale-105 transition-transform duration-300 shadow-2xl active:scale-95 flex items-center gap-3">
-                        {promoText.btn} <ArrowRight size={18} strokeWidth={2.5} />
-                     </button>
-                  </motion.div>
+                 {/* Call to Action Button */}
+                 <motion.div variants={bentoCard} className="col-span-1 md:col-span-3 flex justify-center mt-8 md:mt-12">
+                    <button onClick={() => setIsPrototypeBannerOpen(false)} className="px-10 py-5 bg-black text-white text-[11px] md:text-sm font-bold uppercase tracking-widest rounded-full hover:scale-105 transition-transform duration-300 shadow-2xl active:scale-95 flex items-center gap-3">
+                       {promoText.btn} <ArrowRight size={18} strokeWidth={2.5} />
+                    </button>
+                 </motion.div>
 
                </motion.div>
                
@@ -1205,10 +1218,10 @@ export default function App() {
                 <div className="relative z-10 max-w-[1600px] mx-auto px-6 sm:px-12 lg:px-20 w-full flex flex-col lg:flex-row justify-between items-start lg:items-center gap-10 pt-20 lg:pt-0">
                   <div className="max-w-3xl">
                     <p className="text-white/80 font-medium tracking-widest text-xs md:text-sm mb-4 uppercase">Interactive Styling</p>
-                    <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold text-white uppercase leading-[1.05] tracking-tight">Complete<br/>Your<br/>Vibe</h1>
+                    <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold text-white uppercase leading-[1.05] tracking-tight">Complete<br/>Your<span className="md:hidden"> </span><br className="hidden md:block"/>Vibe</h1>
                   </div>
                   <div className="max-w-md lg:ml-auto lg:text-right">
-                    <p className="text-white/90 text-lg md:text-xl leading-relaxed mb-8 font-semibold md:font-medium">It's not just about a single piece; it's about the entire story. Discover and craft your complete look with our interactive styling experience.</p>
+                    <p className="text-white/90 text-lg md:text-xl leading-relaxed mb-6 md:mb-8 font-semibold md:font-medium">It's not just about a single piece; it's about the entire story. Discover and craft your complete look with our interactive styling experience.</p>
                     <motion.button 
                       whileHover={{ scale: 1.05 }} 
                       onClick={() => window.scrollTo({ top: window.innerHeight - 80, behavior: 'smooth' })}
@@ -1292,7 +1305,7 @@ export default function App() {
             <div className="flex flex-col lg:flex-row gap-6 lg:gap-24 items-start">
               
               <div className="w-full lg:w-[55%] flex flex-col gap-4">
-                {(selectedProduct.images || [selectedProduct.image]).map((img, i) => (
+                {(selectedProduct.images || [selectedProduct.image]).map((img: string, i: number) => (
                   <div key={i} className="w-full bg-gray-50 rounded-sm overflow-hidden">
                     <img src={img || 'https://via.placeholder.com/800'} className="w-full h-auto object-cover" alt={`${selectedProduct.name} ${i + 1}`} />
                   </div>
@@ -1532,7 +1545,7 @@ export default function App() {
                       <motion.div 
                         layout
                         custom={staggerIndex}
-                        initial="hidden" animate="visible" variants={lookbookDropInVariants}
+                        initial="hidden" animate="visible" variants={lookbookDropInVariants as any}
                         key={`header-${vibe.id}`}
                         className="col-span-1 aspect-[3/4] bg-[#111111] rounded-sm p-6 flex flex-col justify-between border-[1.5px] border-[#a88922] shadow-[0_10px_30px_rgba(168,137,34,0.15)] relative overflow-hidden group"
                       >
@@ -1568,7 +1581,7 @@ export default function App() {
                       <motion.div 
                         layout
                         custom={staggerIndex}
-                        initial="hidden" animate="visible" variants={lookbookDropInVariants}
+                        initial="hidden" animate="visible" variants={lookbookDropInVariants as any}
                         key={`vibe-item-${vibe.id}-${item.id}`}
                         className="col-span-1 group cursor-pointer flex flex-col relative"
                         onClick={() => handleProductClick(item)}
@@ -1582,8 +1595,9 @@ export default function App() {
                         </div>
                         <div className="px-1 flex flex-col">
                           <h3 className="text-base font-normal text-gray-900 tracking-tight leading-snug">{item.name}</h3>
-                          <div className="flex items-end gap-2 mt-1">
-                            <p className="text-sm font-semibold tracking-wide text-gray-500">฿{item.price.toLocaleString()}</p>
+                          <div className="flex items-end gap-2 mt-0.5">
+                            <p className="text-sm font-semibold text-[#a88922] tracking-wide">฿{item.price.toLocaleString()}</p>
+                            {item.originalPrice && <span className="text-[10px] text-gray-400 line-through mb-0.5">฿{item.originalPrice.toLocaleString()}</span>}
                           </div>
                         </div>
                       </motion.div>
@@ -1596,27 +1610,43 @@ export default function App() {
                       <motion.div 
                         layout
                         key={`album-${vibe.id}`}
+                        className="col-span-1 flex flex-col group cursor-pointer"
                         onClick={() => setExpandedVibeId(vibe.id)}
-                        className="col-span-1 aspect-[3/4] bg-gray-50 rounded-sm cursor-pointer group relative overflow-hidden flex flex-col justify-between p-6 border border-gray-100 hover:border-black transition-colors"
                       >
-                         <div className="grid grid-cols-2 grid-rows-2 gap-1.5 absolute inset-0 opacity-20 group-hover:opacity-40 transition-opacity grayscale group-hover:grayscale-0">
-                           {vibe.items.slice(0, 4).map((item, idx) => (
-                              <img key={idx} src={item.image} className="w-full h-full object-cover" />
-                           ))}
-                         </div>
-                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
-                         
-                         <div className="relative z-10 flex justify-between items-start">
-                            <span className="text-white text-[9px] font-black uppercase tracking-[0.2em] bg-white/20 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/30">Vibe Set</span>
-                            <div className="w-8 h-8 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white border border-white/30 group-hover:bg-white group-hover:text-black transition-colors">
-                              <ArrowRight size={14} strokeWidth={2.5} className="-rotate-45 group-hover:rotate-0 transition-transform" />
-                            </div>
-                         </div>
-                         
-                         <div className="relative z-10">
-                           <h3 className="text-2xl font-bold text-white tracking-tight leading-tight group-hover:-translate-y-1 transition-transform">{vibe.name}</h3>
-                           <p className="text-[10px] text-gray-300 mt-2 uppercase tracking-widest">{vibe.items.length} Items</p>
-                         </div>
+                        <div className="relative w-full aspect-[3/4] mb-4">
+                          {vibe.items.slice(0, 3).reverse().map((item: any, idx: number, arr: any) => {
+                            const isTop = idx === arr.length - 1;
+                            return (
+                              <div 
+                                key={item.id + idx}
+                                className={`absolute inset-0 bg-gray-100 rounded-sm shadow-md border border-white/50 transition-all duration-500 origin-bottom 
+                                  ${idx === 0 ? 'rotate-6 translate-x-3 translate-y-3 opacity-60' : 
+                                    idx === 1 ? '-rotate-3 -translate-x-2 translate-y-1 opacity-80' : 
+                                    'rotate-0 z-10 group-hover:-translate-y-2'}`}
+                                style={{ zIndex: idx * 10 }}
+                              >
+                                <img src={item.image} className="w-full h-full object-cover rounded-sm grayscale-[20%] group-hover:grayscale-0 transition-all duration-500" />
+                                
+                                {isTop && (
+                                  <>
+                                    <div className="absolute inset-0 border-[1.5px] border-[#a88922] rounded-sm pointer-events-none z-20"></div>
+                                    <div className="absolute top-4 left-4 bg-black/80 backdrop-blur-sm px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm z-20">
+                                      <Bookmark size={10} className="text-[#a88922] fill-[#a88922]" />
+                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#a88922] mt-px">Vibe Set</span>
+                                    </div>
+                                    <div className="absolute inset-0 bg-black/10 group-hover:bg-black/30 transition-colors flex items-center justify-center rounded-sm z-10">
+                                      <span className="bg-white text-black px-6 py-2.5 rounded-full text-[10px] font-black uppercase tracking-[0.1em] opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 shadow-lg">Expand Set</span>
+                                    </div>
+                                  </>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                        <div className="px-1">
+                          <h3 className="text-base font-bold text-gray-900 tracking-tight leading-snug group-hover:text-[#a88922] transition-colors">{vibe.name}</h3>
+                          <p className="text-[10px] font-bold text-gray-400 mt-0.5 uppercase tracking-[0.15em]">{vibe.items.length} Items Included</p>
+                        </div>
                       </motion.div>
                     );
                   }
@@ -1624,30 +1654,36 @@ export default function App() {
                   if (gridElement.type === 'wishlist-item') {
                     const { product } = gridElement;
                     return (
-                      <motion.article 
-                        layout
-                        key={`wishlist-${product.id}`} 
+                      <motion.div 
+                        layout 
+                        key={`wish-${product.id}`} 
                         className="col-span-1 group cursor-pointer flex flex-col" 
                         onClick={() => handleProductClick(product)}
                       >
-                        <div className="relative rounded-sm overflow-hidden bg-gray-50 mb-3 aspect-[3/4]">
+                        <div className="relative rounded-sm overflow-hidden bg-gray-50 mb-4 aspect-[3/4]">
+                          {product.discountTag && (
+                             <div className="absolute top-4 left-4 bg-red-600 text-white px-3 py-1 rounded-full z-10 shadow-sm flex items-center justify-center">
+                                <span className="text-[9px] font-black uppercase tracking-wider leading-none pt-[1px]">{product.discountTag}</span>
+                             </div>
+                          )}
                           <img src={product.image} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
-                          <button onClick={(e) => toggleWishlist(e, product.id)} className="absolute top-4 right-4 p-2 bg-white/60 backdrop-blur-md rounded-full shadow-sm transition-opacity opacity-100">
+                          <button onClick={(e) => toggleWishlist(e, product.id)} className="absolute top-4 right-4 p-2 bg-white/60 backdrop-blur-md rounded-full shadow-sm hover:bg-white transition-colors opacity-100">
                             <Heart className="w-4 h-4 fill-pink-500 text-pink-500" strokeWidth={1.5} />
                           </button>
                         </div>
-                        <div className="px-1">
-                          <h3 className="text-sm font-normal text-gray-900 tracking-tight leading-snug">{product.name}</h3>
-                          <div className="flex items-end gap-2 mt-1">
-                            <p className="text-xs font-semibold tracking-wide text-gray-500">฿{product.price.toLocaleString()}</p>
+                        <div className="px-1 flex flex-col">
+                          <h3 className="text-base font-normal text-gray-900 tracking-tight leading-snug">{product.name}</h3>
+                          <div className="flex items-end gap-2 mt-0.5">
+                            <p className={`text-sm font-semibold tracking-wide ${product.originalPrice ? 'text-red-600' : 'text-gray-500'}`}>฿{product.price.toLocaleString()}</p>
+                            {product.originalPrice && <p className="text-[10px] font-medium text-gray-400 line-through mb-px">฿{product.originalPrice.toLocaleString()}</p>}
                           </div>
                         </div>
-                      </motion.article>
+                      </motion.div>
                     );
                   }
+                  
                   return null;
                 })}
-
               </motion.div>
             </LayoutGroup>
           </div>
@@ -1685,159 +1721,181 @@ export default function App() {
 
             <div className="flex flex-col items-center mb-16 md:mb-20">
               <h1 className="text-3xl md:text-4xl font-medium text-gray-900 tracking-tight mb-3 uppercase">Cart</h1>
-              <p className="text-gray-500 text-sm tracking-wide">{cartTotalItems} {cartTotalItems === 1 ? 'Item' : 'Items'}</p>
+              <p className="text-gray-500 text-sm tracking-wide">You have <span className="font-bold text-gray-900">{cartTotalItems}</span> items in your cart</p>
             </div>
 
             {cartItems.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-20 text-gray-400 border-t border-gray-100">
-                 <ShoppingCart size={48} strokeWidth={1} className="mb-6 opacity-50" />
-                 <p className="text-sm font-medium uppercase tracking-widest text-black mb-6">Your cart is empty</p>
-                 <button onClick={() => setCurrentView('shop')} className="px-8 py-3.5 bg-black text-white text-[11px] font-bold uppercase tracking-widest rounded-full hover:bg-gray-900 transition-colors shadow-md">
-                   Discover Products
-                 </button>
+              <div className="flex flex-col items-center justify-center py-20 text-gray-400 border border-gray-100 rounded-sm bg-gray-50/50">
+                 <ShoppingCart size={48} strokeWidth={1} className="mb-4 opacity-50" />
+                 <p className="text-sm font-medium uppercase tracking-widest">Your cart is empty</p>
+                 <button onClick={() => setCurrentView('shop')} className="mt-8 px-8 py-3.5 bg-black text-white text-xs font-bold uppercase tracking-widest rounded-full hover:bg-gray-900 transition-colors shadow-md">Continue Shopping</button>
               </div>
             ) : (
-              <div className="flex flex-col lg:flex-row gap-12 lg:gap-20 items-start">
-                 
-                 {/* 🛍️ Left Column: Cart Items */}
-                 <div className="w-full lg:flex-1 flex flex-col">
-                    <div className="hidden md:grid grid-cols-12 gap-4 pb-4 border-b border-gray-200 text-[10px] font-bold uppercase tracking-widest text-gray-500">
-                       <div className="col-span-6">Product</div>
-                       <div className="col-span-3 text-center">Quantity</div>
-                       <div className="col-span-3 text-right">Total</div>
-                    </div>
-
+              <div className="flex flex-col lg:flex-row gap-12 lg:gap-24 items-start">
+                 {/* 🛒 Left Column: Cart Items */}
+                 <div className="flex-1 w-full flex flex-col gap-10">
                     <LayoutGroup>
-                      {cartItems.map((item, index) => {
+                      {cartItems.map((item, idx) => {
                         
-                        // 1. Render SINGLE ITEM
-                        if (!item.type) {
-                           const isDiscounted = !!item.originalPrice;
-                           const itemTotal = item.price * item.quantity;
-                           const itemOriginalTotal = (item.originalPrice || item.price) * item.quantity;
+                        // 🔴 Full Vibe Set in Full Cart
+                        if (item.type === 'vibe') {
+                          const isExpanded = expandedCartVibes.includes(item.id);
+                          const currentDockTotal = item.items.reduce((s: any, sub: any) => s + (sub.price * (sub.quantity || 1)), 0);
+                          const currentOriginalTotal = item.items.reduce((s: any, sub: any) => s + ((sub.originalPrice || sub.price) * (sub.quantity || 1)), 0);
+                          const currentFinalPrice = Math.floor(currentDockTotal * 0.75); 
+                          const hasItemDiscounts = currentOriginalTotal > currentDockTotal; 
+                          const safeOriginalTotal = currentOriginalTotal || 0;
+                          const safeFinalPrice = currentFinalPrice || 0;
 
-                           return (
-                             <motion.div layout key={`${item.id}-${item.selectedSize}-${index}`} className="py-8 border-b border-gray-100 flex flex-col md:flex-row gap-6 relative group">
-                                <button onClick={() => removeCartItem(item.id, item.selectedSize, 'single')} className="absolute top-8 right-0 text-gray-300 hover:text-red-500 transition-colors md:hidden">
-                                   <X size={20} strokeWidth={2}/>
-                                </button>
-
-                                <div className="flex gap-6 md:w-1/2">
-                                  <div className="w-24 h-32 md:w-32 md:h-40 bg-gray-50 rounded-sm overflow-hidden shrink-0 cursor-pointer" onClick={() => handleProductClick(item)}>
-                                     <img src={item.image} alt={item.name} className="w-full h-full object-cover transition-transform group-hover:scale-105" />
+                          return (
+                            <motion.div layout key={item.id} className="flex flex-col border-[1.5px] border-[#a88922] bg-white rounded-[1.5rem] shadow-sm relative group overflow-hidden">
+                               <motion.div layout="position" className="absolute top-0 right-0 w-64 h-64 bg-[#a88922]/10 blur-[50px] rounded-full pointer-events-none translate-x-1/2 -translate-y-1/2"></motion.div>
+                               
+                               <motion.div layout="position" className="absolute top-4 right-4 md:top-6 md:right-6 z-30 flex items-center gap-2">
+                                  <div className="w-10 h-10 bg-white/90 backdrop-blur-sm border border-gray-200 rounded-full flex items-center justify-center text-gray-500 shadow-sm transition-transform cursor-pointer hover:bg-gray-50" onClick={(e) => { e.stopPropagation(); toggleExpandCartVibe(item.id); }}>
+                                     <ChevronDown size={20} strokeWidth={2.5} className={`${isExpanded ? 'rotate-180' : ''} transition-transform`}/>
                                   </div>
-                                  <div className="flex flex-col pt-1">
-                                     <span className="text-[10px] text-gray-500 font-bold uppercase tracking-widest mb-1.5">{item.gender}</span>
-                                     <h4 className="text-[15px] md:text-base font-medium text-gray-900 leading-snug mb-2 cursor-pointer hover:text-gray-600 transition-colors" onClick={() => handleProductClick(item)}>{item.name}</h4>
-                                     <p className="text-[12px] text-gray-500 mb-1">Color: <span className="text-gray-900 font-medium">{item.color}</span></p>
-                                     <p className="text-[12px] text-gray-500 mb-3">Size: <span className="text-gray-900 font-medium">{item.selectedSize}</span></p>
-                                     <button onClick={() => removeCartItem(item.id, item.selectedSize, 'single')} className="text-[10px] font-bold uppercase tracking-widest text-gray-400 hover:text-red-500 transition-colors flex items-center gap-1.5 mt-auto w-fit hidden md:flex">
-                                        <Trash2 size={12} /> Remove
-                                     </button>
-                                  </div>
-                                </div>
+                                  <button onClick={(e) => { e.stopPropagation(); removeCartItem(item.id, null, 'vibe-whole'); }} className="w-10 h-10 bg-white/90 backdrop-blur-sm border border-gray-200 rounded-full flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 shadow-sm transition-all">
+                                     <Trash2 size={18} strokeWidth={1.5} />
+                                  </button>
+                               </motion.div>
 
-                                <div className="flex items-center justify-between md:justify-center md:w-1/4">
-                                  <div className="inline-flex items-center gap-4 px-4 py-2 rounded-full border border-gray-200 bg-white hover:bg-gray-50 transition-colors shadow-sm">
-                                    <button onClick={() => updateCartQuantity(item.id, -1, item.selectedSize, 'single')} className="text-gray-400 hover:text-gray-900 transition-colors"><Minus size={14} strokeWidth={1.5}/></button>
-                                    <span className="text-[13px] font-bold w-5 text-center text-gray-900">{item.quantity}</span>
-                                    <button onClick={() => updateCartQuantity(item.id, 1, item.selectedSize, 'single')} className="text-gray-400 hover:text-gray-900 transition-colors"><Plus size={14} strokeWidth={1.5}/></button>
-                                  </div>
-                                </div>
-
-                                <div className="flex flex-col items-end justify-center md:w-1/4">
-                                  {isDiscounted ? (
-                                     <>
-                                        <span className="text-lg font-bold text-red-600 mb-1">฿{itemTotal.toLocaleString()}</span>
-                                        <span className="text-[12px] text-gray-400 line-through font-medium">฿{itemOriginalTotal.toLocaleString()}</span>
-                                     </>
-                                  ) : (
-                                     <span className="text-lg font-bold text-gray-900">฿{itemTotal.toLocaleString()}</span>
-                                  )}
-                                </div>
-                             </motion.div>
-                           );
-                        }
-
-                        // 2. Render VIBE SET
-                        const isExpanded = expandedCartVibes.includes(item.id);
-                        const vibeCurrentRawTotal = item.items.reduce((s, sub) => s + (sub.price * (sub.quantity || 1)), 0);
-                        const vibeDiscountPrice = Math.floor(vibeCurrentRawTotal * 0.75);
-                        const totalVibeSetPrice = vibeDiscountPrice * (item.quantity || 1);
-                        const totalVibeOriginalRaw = item.items.reduce((s, sub) => s + ((sub.originalPrice || sub.price) * (sub.quantity || 1)), 0) * (item.quantity || 1);
-
-                        return (
-                          <motion.div layout key={item.id} className="py-8 border-b border-gray-100 flex flex-col gap-6 relative">
-                            <button onClick={() => removeCartItem(item.id, null, 'vibe-whole')} className="absolute top-8 right-0 text-gray-300 hover:text-red-500 transition-colors md:hidden">
-                               <X size={20} strokeWidth={2}/>
-                            </button>
-
-                            <div className="flex flex-col md:flex-row gap-6">
-                              <div className="flex gap-6 md:w-1/2">
-                                <div className="w-24 h-24 md:w-32 md:h-32 bg-[#111] rounded-sm shrink-0 flex items-center justify-center p-4 relative overflow-hidden shadow-sm">
-                                  <div className="absolute top-0 right-0 w-24 h-24 bg-[#a88922]/20 blur-[30px] rounded-full pointer-events-none translate-x-1/3 -translate-y-1/3"></div>
-                                  <Layers size={32} className="text-[#a88922] relative z-10" strokeWidth={1.5} />
-                                </div>
-                                <div className="flex flex-col pt-1">
-                                  <span className="text-[10px] text-[#a88922] font-black uppercase tracking-widest mb-1.5 flex items-center gap-1.5"><Sparkles size={10} /> Full Vibe Set</span>
-                                  <h4 className="text-[15px] md:text-base font-bold text-gray-900 leading-snug mb-2">{item.name}</h4>
-                                  <p className="text-[12px] text-gray-500 mb-3">{item.items.reduce((s, sub) => s + (sub.quantity || 1), 0)} Items Included</p>
-                                  
-                                  <div className="flex items-center gap-4 mt-auto">
-                                    <button onClick={() => toggleExpandCartVibe(item.id)} className="text-[10px] font-bold uppercase tracking-widest text-gray-900 underline underline-offset-4 hover:text-[#a88922] transition-colors">
-                                       {isExpanded ? 'Hide Details' : 'View Details'}
-                                    </button>
-                                    <button onClick={() => removeCartItem(item.id, null, 'vibe-whole')} className="text-[10px] font-bold uppercase tracking-widest text-gray-400 hover:text-red-500 transition-colors hidden md:flex items-center gap-1.5">
-                                       <Trash2 size={12} /> Remove Set
-                                    </button>
-                                  </div>
-                                </div>
-                              </div>
-
-                              <div className="flex items-center justify-between md:justify-center md:w-1/4">
-                                <div className="inline-flex items-center gap-4 px-4 py-2 rounded-full border border-gray-200 bg-white hover:bg-gray-50 transition-colors shadow-sm">
-                                  <button onClick={() => updateCartQuantity(null, -1, null, 'vibe-whole', item.id)} className="text-gray-400 hover:text-gray-900 transition-colors"><Minus size={14} strokeWidth={1.5}/></button>
-                                  <span className="text-[13px] font-bold w-5 text-center text-gray-900">{item.quantity}</span>
-                                  <button onClick={() => updateCartQuantity(null, 1, null, 'vibe-whole', item.id)} className="text-gray-400 hover:text-gray-900 transition-colors"><Plus size={14} strokeWidth={1.5}/></button>
-                                </div>
-                              </div>
-
-                              <div className="flex flex-col items-end justify-center md:w-1/4">
-                                 <div className="bg-red-50 text-red-600 border border-red-100 px-2 py-0.5 rounded-sm flex items-center gap-1 mb-2">
-                                    <span className="text-[9px] font-black uppercase tracking-widest">Set Discount -25%</span>
-                                 </div>
-                                 <span className="text-lg font-bold text-gray-900 mb-1">฿{totalVibeSetPrice.toLocaleString()}</span>
-                                 <span className="text-[12px] text-gray-400 line-through font-medium">฿{totalVibeOriginalRaw.toLocaleString()}</span>
-                              </div>
-                            </div>
-
-                            <AnimatePresence>
-                              {isExpanded && (
-                                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                                   <div className="pt-6 pl-0 md:pl-8 border-t border-gray-100 mt-2 flex flex-col gap-4">
-                                      {item.items.map(subItem => (
-                                         <div key={`${subItem.id}-${subItem.selectedSize}`} className="flex justify-between items-center bg-gray-50 rounded-lg p-3 md:p-4">
-                                            <div className="flex items-center gap-4">
-                                               <img src={subItem.image} className="w-12 h-16 object-cover rounded-sm shadow-sm" />
-                                               <div className="flex flex-col">
-                                                  <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-1">{subItem.slot}</span>
-                                                  <span className="text-[12px] font-medium text-gray-900 mb-0.5 line-clamp-1">{subItem.name}</span>
-                                                  <span className="text-[11px] text-gray-500">Size: {subItem.selectedSize} | ฿{subItem.price.toLocaleString()}</span>
-                                               </div>
+                               {/* Set Header */}
+                               <motion.div layout="position" className="bg-transparent p-6 md:p-8 flex gap-6 md:gap-10 relative z-10 cursor-pointer hover:bg-gray-50/50 transition-colors" onClick={() => toggleExpandCartVibe(item.id)}>
+                                 
+                                 {/* 🔴 Stacked Album Image */}
+                                 <motion.div layout="position" className="w-32 h-44 md:w-44 md:h-60 relative shrink-0">
+                                   {item.items.slice(0, 3).reverse().map((subItem: any, sIdx: number) => (
+                                      <div key={sIdx} className={`absolute inset-0 rounded-sm shadow-md transition-all duration-300 bg-white border border-gray-100 ${sIdx === 0 ? 'rotate-6 translate-x-3 translate-y-3 opacity-60' : sIdx === 1 ? '-rotate-3 translate-x-1.5 opacity-80' : 'z-10 group-hover:-translate-y-1'}`} style={{ zIndex: sIdx }}>
+                                          <img src={subItem.image} className="w-full h-full object-cover rounded-sm" />
+                                          {/* VIBE SET Badge */}
+                                          {sIdx === 2 && (
+                                            <div className="absolute top-2 left-2 bg-black text-[#a88922] text-[8px] md:text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-sm shadow-sm flex items-center gap-1.5 z-20">
+                                              <Bookmark size={10} strokeWidth={2.5} className="fill-[#a88922]"/> VIBE SET
                                             </div>
-                                            <div className="flex items-center gap-4">
-                                              <div className="inline-flex items-center gap-3 px-3 py-1.5 rounded-full border border-gray-200 bg-white hover:bg-gray-50 transition-colors shadow-sm">
-                                                <button onClick={() => updateCartQuantity(subItem.id, -1, subItem.selectedSize, 'vibe-subitem', item.id)} className="text-gray-400 hover:text-gray-900 transition-colors"><Minus size={14} strokeWidth={1.5}/></button>
-                                                <span className="text-[12px] font-bold w-4 text-center text-gray-900">{subItem.quantity || 1}</span>
-                                                <button onClick={() => updateCartQuantity(subItem.id, 1, subItem.selectedSize, 'vibe-subitem', item.id)} className="text-gray-400 hover:text-gray-900 transition-colors"><Plus size={14} strokeWidth={1.5}/></button>
+                                          )}
+                                      </div>
+                                   ))}
+                                 </motion.div>
+
+                                 {/* 🔴 Details & Prices */}
+                                 <motion.div layout="position" className="flex-1 flex flex-col justify-center h-full py-1">
+                                   
+                                    <div className="flex flex-col items-start w-full pr-24 md:pr-32"> 
+                                       <div className="flex flex-wrap items-center gap-2 mb-2">
+                                          <span className="text-[11px] md:text-xs text-[#a88922] uppercase tracking-widest font-black flex items-center gap-1.5">
+                                            <Sparkles size={14} strokeWidth={2.5} /> Curated Set
+                                          </span>
+                                          {hasItemDiscounts && (
+                                            <div className="bg-red-600 text-white px-2.5 py-[3px] rounded-full animate-pulse shadow-sm shadow-red-500/30 flex items-center justify-center">
+                                               <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider leading-none pt-[1px]">STACKED DISCOUNT!</span>
+                                            </div>
+                                          )}
+                                       </div>
+                                       <span className="text-xl md:text-2xl font-black leading-snug text-gray-900 mb-2">{item.name}</span>
+                                       <div className="text-xs md:text-sm text-gray-500 mt-1">
+                                         <span>{item.items.reduce((s: any, sub: any) => s + (sub.quantity||1), 0)} Items Included</span>
+                                       </div>
+                                    </div>
+
+                                    {/* 🔴 ราคารวมของเซต */}
+                                    <div className="mt-auto flex items-end justify-end w-full pt-4">
+                                       <div className="flex flex-col items-end pr-2 md:pr-4">
+                                         {hasItemDiscounts && <span className="text-[12px] md:text-[14px] text-gray-400 line-through leading-none mb-1.5">฿{safeOriginalTotal.toLocaleString()}</span>}
+                                         <span className="text-[20px] md:text-[24px] font-black text-red-600 leading-none">฿{safeFinalPrice.toLocaleString()}</span>
+                                       </div>
+                                    </div>
+                                 </motion.div>
+                               </motion.div>
+
+                               {/* Expanded Set Details */}
+                               <AnimatePresence>
+                                 {isExpanded && (
+                                   <motion.div 
+                                     variants={staggerContainer} initial="hidden" animate="visible" exit="hidden" 
+                                     className="flex flex-col gap-8 pt-6 border-t border-[#a88922]/20 overflow-hidden bg-gray-50/50 px-6 md:px-8 pb-8"
+                                   >
+                                      {item.items.map((subItem: any, sIdx: number) => (
+                                        <motion.div variants={staggerItem} key={sIdx} className="flex gap-6 md:gap-8 items-start relative group/sub">
+                                           <button onClick={() => removeCartItem(subItem.id, subItem.selectedSize, 'vibe-subitem', item.id)} className="absolute top-0 right-0 p-1 text-gray-300 hover:text-red-500 transition-colors z-10">
+                                              <Trash2 size={20} strokeWidth={1.5} />
+                                           </button>
+                                           
+                                           <div className="w-24 h-32 md:w-28 md:h-40 bg-white rounded-sm overflow-hidden border border-gray-200 shrink-0 relative">
+                                              <img src={subItem.image} className="w-full h-full object-cover" />
+                                           </div>
+                                           
+                                           <div className="flex-1 flex flex-col h-full py-0.5">
+                                              <div className="flex items-center gap-2 mb-1.5 pr-8">
+                                                 <span className="text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-[#a88922] bg-[#a88922]/10 px-2 py-0.5 rounded-sm">{subItem.slot}</span>
+                                                 <span className="text-[10px] md:text-[11px] text-gray-400 font-semibold uppercase">REF. {subItem.sku}</span>
+                                              </div>
+                                              <h4 className="text-base md:text-lg font-medium text-gray-900 leading-snug mb-2 pr-8">{subItem.name}</h4>
+                                              
+                                              <div className="flex flex-col gap-1 text-[12px] md:text-[13px] text-gray-500 mb-4">
+                                                 <span>Color: {subItem.color}</span>
+                                                 <span>Size: {subItem.selectedSize}</span>
+                                              </div>
+
+                                              <div className="mt-auto flex justify-end w-full pt-1">
+                                                 <div className="flex flex-col items-end gap-2">
+                                                    <div className="flex flex-col items-end">
+                                                       {subItem.originalPrice && <span className="text-[11px] text-gray-400 line-through leading-none mb-1">฿{subItem.originalPrice.toLocaleString()}</span>}
+                                                       <span className={`text-[16px] md:text-[18px] font-semibold leading-none ${subItem.originalPrice ? 'text-red-600' : 'text-gray-900'}`}>฿{subItem.price.toLocaleString()}</span>
+                                                    </div>
+                                                    <div className="inline-flex items-center gap-4 px-4 py-2 rounded-full border border-gray-200 bg-white hover:bg-gray-50 transition-colors shadow-sm">
+                                                      <button onClick={() => updateCartQuantity(subItem.id, -1, subItem.selectedSize, 'vibe-subitem', item.id)} className="text-gray-400 hover:text-gray-900 transition-colors"><Minus size={14} strokeWidth={1.5}/></button>
+                                                      <span className="text-[13px] font-bold w-4 text-center text-gray-900">{subItem.quantity || 1}</span>
+                                                      <button onClick={() => updateCartQuantity(subItem.id, 1, subItem.selectedSize, 'vibe-subitem', item.id)} className="text-gray-400 hover:text-gray-900 transition-colors"><Plus size={14} strokeWidth={1.5}/></button>
+                                                    </div>
+                                                 </div>
                                               </div>
                                            </div>
-                                        </div>
+                                        </motion.div>
                                       ))}
-                                   </div>
-                                </motion.div>
-                              )}
-                            </AnimatePresence>
+                                   </motion.div>
+                                 )}
+                               </AnimatePresence>
+                            </motion.div>
+                          );
+                        }
+
+                        return (
+                          <motion.div layout key={`${item.id}-${item.selectedSize}`} className="flex gap-6 md:gap-10 items-start border border-gray-100 p-6 md:p-8 rounded-sm bg-white shadow-sm relative group">
+                            <button onClick={() => removeCartItem(item.id, item.selectedSize, 'single')} className="absolute top-4 right-4 md:top-6 md:right-6 p-2 text-gray-300 hover:text-red-500 transition-colors z-10">
+                               <Trash2 size={20} strokeWidth={1.5} />
+                            </button>
+                            
+                            <div className="w-28 h-40 md:w-36 md:h-48 bg-gray-50 rounded-sm overflow-hidden border border-gray-100/50 shrink-0 relative">
+                              <img src={item.image} className="w-full h-full object-cover" />
+                            </div>
+                            
+                            <div className="flex-1 flex flex-col h-full py-1">
+                              <div className="flex justify-between items-start mb-2 pr-10">
+                                <span className="text-[10px] md:text-[11px] text-gray-400 uppercase tracking-widest font-semibold">REF. {item.sku}</span>
+                              </div>
+                              
+                              <h3 className="text-lg md:text-xl font-medium leading-snug text-gray-900 mb-2 pr-10">{item.name}</h3>
+                              
+                              <div className="flex flex-col gap-1 text-[12px] md:text-[13px] text-gray-500 mb-4">
+                                 <span>Color: {item.color}</span>
+                                 <span>Size: {item.selectedSize || item.size}</span>
+                              </div>
+
+                              <div className="mt-auto flex justify-end w-full pt-2">
+                                 <div className="flex flex-col items-end gap-2">
+                                    <div className="flex flex-col items-end">
+                                       {item.originalPrice && <span className="text-[11px] text-gray-400 line-through leading-none mb-1">฿{item.originalPrice.toLocaleString()}</span>}
+                                       <span className={`text-[16px] md:text-[18px] font-semibold leading-none ${item.originalPrice ? 'text-red-600' : 'text-gray-900'}`}>฿{item.price.toLocaleString()}</span>
+                                    </div>
+                                    <div className="inline-flex items-center gap-4 px-4 py-2 rounded-full border border-gray-200 bg-white hover:bg-gray-50 transition-colors shadow-sm">
+                                      <button onClick={() => updateCartQuantity(item.id, -1, item.selectedSize, 'single')} className="text-gray-400 hover:text-gray-900 transition-colors"><Minus size={14} strokeWidth={1.5}/></button>
+                                      <span className="text-[13px] font-bold w-5 text-center text-gray-900">{item.quantity}</span>
+                                      <button onClick={() => updateCartQuantity(item.id, 1, item.selectedSize, 'single')} className="text-gray-400 hover:text-gray-900 transition-colors"><Plus size={14} strokeWidth={1.5}/></button>
+                                    </div>
+                                 </div>
+                              </div>
+                            </div>
                           </motion.div>
                         );
                       })}
@@ -1846,7 +1904,7 @@ export default function App() {
 
                  {/* 💳 Right Column: Order Summary */}
                  <div className="w-full lg:w-[480px] xl:w-[540px] shrink-0 sticky top-32 flex flex-col gap-4">
-                   
+                    
                     {/* Order Summary Box */}
                     <div className="border border-gray-100 rounded-2xl p-6 md:p-8 bg-white shadow-sm">
                        <h3 className="text-sm md:text-[15px] font-bold uppercase tracking-widest text-gray-900 mb-6">Order Summary</h3>
@@ -1949,304 +2007,594 @@ export default function App() {
             )}
           </div>
         )}
+{/* 🔴 LUXURY FOOTER */}
+      {currentView !== 'cart' && (
+        <footer className="bg-white border-t border-gray-100 pt-16 md:pt-24 pb-32 md:pb-40 px-6 sm:px-12 lg:px-20 relative z-30">
+          <div className="max-w-[1600px] mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 md:gap-8">
+             
+             <div className="flex flex-col gap-4 lg:col-span-1 pr-0 lg:pr-8">
+                <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-900">Newsletter</h4>
+                <p className="text-[13px] text-gray-500 leading-relaxed font-medium">Sign up to receive the latest news, exclusive collections, and styling vibes.</p>
+                <div className="flex items-center border-b border-gray-300 py-2.5 mt-2 focus-within:border-gray-900 transition-colors">
+                   <input type="email" placeholder="Email Address" className="w-full text-[13px] outline-none placeholder-gray-400 bg-transparent font-medium" />
+                   <button className="text-[10px] font-black uppercase tracking-widest text-gray-900 hover:text-gray-500 transition-colors shrink-0">Subscribe</button>
+                </div>
+             </div>
+             
+             <div className="flex flex-col gap-5">
+                <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-900">Client Services</h4>
+                <ul className="text-[13px] text-gray-500 flex flex-col gap-3 font-medium">
+                   <li><button className="hover:text-gray-900 transition-colors">Contact Us</button></li>
+                   <li><button className="hover:text-gray-900 transition-colors">FAQ</button></li>
+                   <li><button className="hover:text-gray-900 transition-colors">Track Order</button></li>
+                   <li><button className="hover:text-gray-900 transition-colors">Returns & Exchanges</button></li>
+                </ul>
+             </div>
+             
+             <div className="flex flex-col gap-5">
+                <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-900">The Company</h4>
+                <ul className="text-[13px] text-gray-500 flex flex-col gap-3 font-medium">
+                   <li><button className="hover:text-gray-900 transition-colors">About LE VIBE</button></li>
+                   <li><button className="hover:text-gray-900 transition-colors">Sustainability</button></li>
+                   <li><button className="hover:text-gray-900 transition-colors">Careers</button></li>
+                   <li><button className="hover:text-gray-900 transition-colors">Legal & Privacy</button></li>
+                </ul>
+             </div>
+             
+             <div className="flex flex-col gap-5">
+                <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-900">Follow Us</h4>
+                <ul className="text-[13px] text-gray-500 flex flex-col gap-3 font-medium">
+                   <li><button className="hover:text-gray-900 transition-colors">Instagram</button></li>
+                   <li><button className="hover:text-gray-900 transition-colors">Facebook</button></li>
+                   <li><button className="hover:text-gray-900 transition-colors">TikTok</button></li>
+                   <li><button className="hover:text-gray-900 transition-colors">Pinterest</button></li>
+                </ul>
+             </div>
 
-        {/* 🔴 LUXURY FOOTER (Moved inside pushClass wrapper) */}
-        {currentView !== 'cart' && (
-          <footer className="bg-white border-t border-gray-100 pt-16 md:pt-24 pb-32 md:pb-40 px-6 sm:px-12 lg:px-20 relative z-30">
-            <div className="max-w-[1600px] mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 md:gap-8">
-               
-               <div className="flex flex-col gap-4 lg:col-span-1 pr-0 lg:pr-8">
-                  <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-900">Newsletter</h4>
-                  <p className="text-[13px] text-gray-500 leading-relaxed font-medium">Sign up to receive the latest news, exclusive collections, and styling vibes.</p>
-                  <div className="flex items-center border-b border-gray-300 py-2.5 mt-2 focus-within:border-gray-900 transition-colors">
-                     <input type="email" placeholder="Email Address" className="w-full text-[13px] outline-none placeholder-gray-400 bg-transparent font-medium" />
-                     <button className="text-[10px] font-black uppercase tracking-widest text-gray-900 hover:text-gray-500 transition-colors shrink-0">Subscribe</button>
-                  </div>
-               </div>
-               
-               <div className="flex flex-col gap-5">
-                  <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-900">Client Services</h4>
-                  <ul className="text-[13px] text-gray-500 flex flex-col gap-3 font-medium">
-                     <li><button className="hover:text-gray-900 transition-colors">Contact Us</button></li>
-                     <li><button className="hover:text-gray-900 transition-colors">FAQ</button></li>
-                     <li><button className="hover:text-gray-900 transition-colors">Track Order</button></li>
-                     <li><button className="hover:text-gray-900 transition-colors">Returns & Exchanges</button></li>
-                  </ul>
-               </div>
-               
-               <div className="flex flex-col gap-5">
-                  <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-900">The Company</h4>
-                  <ul className="text-[13px] text-gray-500 flex flex-col gap-3 font-medium">
-                     <li><button className="hover:text-gray-900 transition-colors">About LE VIBE</button></li>
-                     <li><button className="hover:text-gray-900 transition-colors">Sustainability</button></li>
-                     <li><button className="hover:text-gray-900 transition-colors">Careers</button></li>
-                     <li><button className="hover:text-gray-900 transition-colors">Legal & Privacy</button></li>
-                  </ul>
-               </div>
-               
-               <div className="flex flex-col gap-5">
-                  <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-900">Follow Us</h4>
-                  <ul className="text-[13px] text-gray-500 flex flex-col gap-3 font-medium">
-                     <li><button className="hover:text-gray-900 transition-colors">Instagram</button></li>
-                     <li><button className="hover:text-gray-900 transition-colors">Facebook</button></li>
-                     <li><button className="hover:text-gray-900 transition-colors">TikTok</button></li>
-                     <li><button className="hover:text-gray-900 transition-colors">Pinterest</button></li>
-                  </ul>
-               </div>
-
-            </div>
-            
-            <div className="max-w-[1600px] mx-auto mt-16 md:mt-24 pt-8 border-t border-gray-100 flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] text-gray-400 uppercase tracking-widest font-bold">
-               <span>&copy; {new Date().getFullYear()} LE VIBE. All Rights Reserved.</span>
-               <div className="flex gap-4 md:gap-6">
-                  <button className="hover:text-gray-900 transition-colors">Privacy Policy</button>
-                  <button className="hover:text-gray-900 transition-colors">Terms of Service</button>
-               </div>
-            </div>
-          </footer>
-        )}
-
+          </div>
+          
+          <div className="max-w-[1600px] mx-auto mt-16 md:mt-24 pt-8 border-t border-gray-100 flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] text-gray-400 uppercase tracking-widest font-bold">
+             <span>&copy; {new Date().getFullYear()} LE VIBE. All Rights Reserved.</span>
+             <div className="flex gap-4 md:gap-6">
+                <button className="hover:text-gray-900 transition-colors">Privacy Policy</button>
+                <button className="hover:text-gray-900 transition-colors">Terms of Service</button>
+             </div>
+          </div>
+        </footer>
+      )}
       </div>
 
       {/* 🔴 Sidebar สำหรับระบบ Filter */}
       <aside className={`fixed right-0 w-full md:w-[400px] z-[60] bg-white border-l border-gray-100 shadow-2xl flex flex-col transform ${isFilterOpen ? 'translate-x-0' : 'translate-x-full'} ${transitionClass} ${showPrototypeBanner ? 'top-[36px] h-[calc(100vh-36px)]' : 'top-0 h-full'}`}>
         <div className="flex items-center justify-between p-6 md:p-8 border-b border-gray-100 shrink-0">
-          <h2 className="text-sm font-bold uppercase tracking-widest text-gray-900 flex items-center gap-2"><SlidersHorizontal size={16} /> Filters</h2>
-          <button onClick={() => setIsFilterOpen(false)} className="text-gray-400 hover:text-black transition-colors bg-gray-50 hover:bg-gray-100 p-2 rounded-full">
-            <X size={18} strokeWidth={2.5} />
-          </button>
+          <h2 className="text-base font-bold uppercase tracking-widest flex items-center gap-3 text-gray-900">
+            <SlidersHorizontal size={18} /> Filters & Sort
+          </h2>
+          <button onClick={() => setIsFilterOpen(false)} className="p-2 hover:bg-gray-50 rounded-full transition-colors active:scale-90 text-gray-400 hover:text-gray-900"><X size={20} /></button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6 md:p-8 flex flex-col gap-10">
-           
+        <div className="flex-1 overflow-y-auto p-6 md:p-8 flex flex-col gap-10 hide-scrollbar">
+            
+           {/* Sort Options */}
            <div className="flex flex-col gap-4">
-              <h3 className="text-[10px] font-black uppercase tracking-widest text-gray-400">Sort By</h3>
-              <div className="flex flex-col gap-3 text-sm font-medium text-gray-700">
-                 <label className="flex items-center gap-3 cursor-pointer group">
-                    <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${filterSort === 'recommended' ? 'border-black bg-black' : 'border-gray-300 group-hover:border-black'}`}>
-                       {filterSort === 'recommended' && <div className="w-1.5 h-1.5 bg-white rounded-full"></div>}
-                    </div>
-                    <input type="radio" name="sort" className="hidden" onChange={() => setFilterSort('recommended')} />
-                    <span className="group-hover:text-black transition-colors">Recommended</span>
-                 </label>
-                 <label className="flex items-center gap-3 cursor-pointer group">
-                    <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${filterSort === 'price-asc' ? 'border-black bg-black' : 'border-gray-300 group-hover:border-black'}`}>
-                       {filterSort === 'price-asc' && <div className="w-1.5 h-1.5 bg-white rounded-full"></div>}
-                    </div>
-                    <input type="radio" name="sort" className="hidden" onChange={() => setFilterSort('price-asc')} />
-                    <span className="group-hover:text-black transition-colors">Price: Low to High</span>
-                 </label>
-                 <label className="flex items-center gap-3 cursor-pointer group">
-                    <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${filterSort === 'price-desc' ? 'border-black bg-black' : 'border-gray-300 group-hover:border-black'}`}>
-                       {filterSort === 'price-desc' && <div className="w-1.5 h-1.5 bg-white rounded-full"></div>}
-                    </div>
-                    <input type="radio" name="sort" className="hidden" onChange={() => setFilterSort('price-desc')} />
-                    <span className="group-hover:text-black transition-colors">Price: High to Low</span>
-                 </label>
+              <h3 className="text-xs font-bold uppercase tracking-widest text-gray-900 border-b border-gray-100 pb-3">Sort By</h3>
+              <div className="flex flex-col gap-3">
+                 {['recommended', 'price-asc', 'price-desc'].map((sortType) => (
+                    <label key={sortType} onClick={() => setFilterSort(sortType)} className="flex items-center gap-3 cursor-pointer group">
+                       <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${filterSort === sortType ? 'border-[#a88922]' : 'border-gray-300 group-hover:border-gray-500'}`}>
+                          {filterSort === sortType && <div className="w-2.5 h-2.5 bg-[#a88922] rounded-full" />}
+                       </div>
+                       <span className="text-sm text-gray-700 font-medium select-none">
+                          {sortType === 'recommended' ? 'Recommended' : sortType === 'price-asc' ? 'Price: Low to High' : 'Price: High to Low'}
+                       </span>
+                    </label>
+                 ))}
               </div>
            </div>
 
+           {/* Price Options */}
            <div className="flex flex-col gap-4">
-              <h3 className="text-[10px] font-black uppercase tracking-widest text-gray-400">Price Range</h3>
-              <div className="flex flex-col gap-3 text-sm font-medium text-gray-700">
-                 <label className="flex items-center gap-3 cursor-pointer group">
-                    <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${filterPrice === 'all' ? 'border-black bg-black' : 'border-gray-300 group-hover:border-black'}`}>
-                       {filterPrice === 'all' && <div className="w-1.5 h-1.5 bg-white rounded-full"></div>}
-                    </div>
-                    <input type="radio" name="price" className="hidden" onChange={() => setFilterPrice('all')} />
-                    <span className="group-hover:text-black transition-colors">All Prices</span>
-                 </label>
-                 <label className="flex items-center gap-3 cursor-pointer group">
-                    <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${filterPrice === 'under-1500' ? 'border-black bg-black' : 'border-gray-300 group-hover:border-black'}`}>
-                       {filterPrice === 'under-1500' && <div className="w-1.5 h-1.5 bg-white rounded-full"></div>}
-                    </div>
-                    <input type="radio" name="price" className="hidden" onChange={() => setFilterPrice('under-1500')} />
-                    <span className="group-hover:text-black transition-colors">Under ฿1,500</span>
-                 </label>
-                 <label className="flex items-center gap-3 cursor-pointer group">
-                    <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${filterPrice === '1500-3000' ? 'border-black bg-black' : 'border-gray-300 group-hover:border-black'}`}>
-                       {filterPrice === '1500-3000' && <div className="w-1.5 h-1.5 bg-white rounded-full"></div>}
-                    </div>
-                    <input type="radio" name="price" className="hidden" onChange={() => setFilterPrice('1500-3000')} />
-                    <span className="group-hover:text-black transition-colors">฿1,500 - ฿3,000</span>
-                 </label>
-                 <label className="flex items-center gap-3 cursor-pointer group">
-                    <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${filterPrice === 'over-3000' ? 'border-black bg-black' : 'border-gray-300 group-hover:border-black'}`}>
-                       {filterPrice === 'over-3000' && <div className="w-1.5 h-1.5 bg-white rounded-full"></div>}
-                    </div>
-                    <input type="radio" name="price" className="hidden" onChange={() => setFilterPrice('over-3000')} />
-                    <span className="group-hover:text-black transition-colors">Over ฿3,000</span>
-                 </label>
+              <h3 className="text-xs font-bold uppercase tracking-widest text-gray-900 border-b border-gray-100 pb-3">Price</h3>
+              <div className="flex flex-col gap-3">
+                 {[
+                    { id: 'all', label: 'All Prices' },
+                    { id: 'under-1500', label: 'Under ฿1,500' },
+                    { id: '1500-3000', label: '฿1,500 - ฿3,000' },
+                    { id: 'over-3000', label: 'Over ฿3,000' }
+                 ].map((priceOption) => (
+                    <label key={priceOption.id} onClick={() => setFilterPrice(priceOption.id)} className="flex items-center gap-3 cursor-pointer group">
+                       <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${filterPrice === priceOption.id ? 'border-[#a88922]' : 'border-gray-300 group-hover:border-gray-500'}`}>
+                          {filterPrice === priceOption.id && <div className="w-2.5 h-2.5 bg-[#a88922] rounded-full" />}
+                       </div>
+                       <span className="text-sm text-gray-700 font-medium select-none">{priceOption.label}</span>
+                    </label>
+                 ))}
               </div>
            </div>
 
+           {/* Colors Options */}
            <div className="flex flex-col gap-4">
-              <h3 className="text-[10px] font-black uppercase tracking-widest text-gray-400">Colors</h3>
+              <h3 className="text-xs font-bold uppercase tracking-widest text-gray-900 border-b border-gray-100 pb-3">Color</h3>
               <div className="flex flex-wrap gap-3">
-                 {availableColors.map(color => {
+                 {availableColors.map((color) => {
                     const isSelected = filterColors.includes(color);
                     return (
-                       <button
-                          key={color}
+                       <button 
+                          key={color} 
                           onClick={() => toggleColorFilter(color)}
-                          className={`flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-medium transition-all ${isSelected ? 'border-black bg-black text-white' : 'border-gray-200 bg-white text-gray-700 hover:border-gray-400'}`}
+                          className={`flex items-center gap-2 px-3 py-1.5 rounded-full border transition-all ${isSelected ? 'border-gray-900 bg-gray-50' : 'border-gray-200 bg-white hover:border-gray-300'}`}
                        >
-                          <span className="w-2.5 h-2.5 rounded-full border border-gray-200" style={{ backgroundColor: COLOR_HEX_MAP[color] || '#ccc' }}></span>
-                          {color}
+                          <div className="w-3.5 h-3.5 rounded-full border border-gray-200" style={{ backgroundColor: COLOR_HEX_MAP[color] || '#000' }} />
+                          <span className="text-xs font-medium text-gray-700">{color}</span>
                        </button>
-                    );
+                    )
                  })}
               </div>
            </div>
-           
+
         </div>
 
-        <div className="p-6 md:p-8 border-t border-gray-100 bg-white shrink-0 flex gap-3">
-           <button onClick={clearFilters} className="w-1/3 h-14 bg-gray-50 text-gray-900 text-[12px] font-bold uppercase tracking-widest rounded-full hover:bg-gray-100 transition-colors active:scale-95">
-              Clear
-           </button>
-           <button onClick={() => setIsFilterOpen(false)} className="w-2/3 h-14 bg-black text-white text-[12px] font-bold uppercase tracking-widest rounded-full hover:bg-gray-900 transition-colors active:scale-95 shadow-md">
-              Apply Filters
-           </button>
+        <div className="p-6 md:p-8 border-t border-gray-100 bg-white shrink-0 flex flex-col gap-3">
+          <button 
+             onClick={() => setIsFilterOpen(false)} 
+             className="w-full h-14 bg-black text-white text-xs font-bold uppercase tracking-widest rounded-full hover:bg-gray-900 transition-all active:scale-[0.98] shadow-md"
+          >
+             Show Results ({displayedProducts.length})
+          </button>
+          <button 
+             onClick={clearFilters} 
+             disabled={activeFilterCount === 0}
+             className={`w-full h-12 text-xs font-bold uppercase tracking-widest rounded-full transition-all ${activeFilterCount > 0 ? 'text-gray-900 hover:bg-gray-50' : 'text-gray-300 pointer-events-none'}`}
+          >
+             Clear All Filters
+          </button>
         </div>
       </aside>
 
+      {/* 🔴 VIBE DOCK (BOTTOM STICKY BAR) */}
+      {currentView !== 'lookbook' && currentView !== 'cart' && (
+        <div className={`fixed bottom-0 left-0 w-full z-50 transition-all duration-500 ease-in-out pointer-events-none ${isDockExpanded ? 'translate-y-0' : 'translate-y-[120%]'}`}>
+          <div className="pointer-events-auto max-w-[1600px] mx-auto px-2 sm:px-6 lg:px-20 pb-4 md:pb-8 flex flex-col items-center relative">
+
+            {/* 🔴 NOTIFICATION TOAST */}
+            <AnimatePresence>
+              {showNotification && (
+                <motion.div initial={{ opacity: 0, y: 20, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.95 }} className="absolute bottom-full mb-6 mx-auto bg-black text-white px-6 py-3 rounded-full flex items-center gap-3 shadow-2xl border border-gray-800 z-[100]">
+                  <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center"><Check size={12} strokeWidth={3} className="text-black"/></div>
+                  <span className="text-xs font-bold uppercase tracking-widest">{aiMessage}</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* 🔴 MOBILE FLOATING COMMERCE PILL (Dynamic Island Style) */}
+            <AnimatePresence>
+              {isDockExpanded && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20, scale: 0.9 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 10, scale: 0.9 }}
+                  transition={{ type: "spring", stiffness: 300, damping: 25 }}
+                  className="md:hidden flex items-center justify-between bg-[#111] backdrop-blur-2xl text-white px-4 py-2 rounded-full shadow-[0_10px_30px_rgba(0,0,0,0.2)] w-auto max-w-[95%] border border-white/10 relative z-40 mb-3 mx-auto gap-4 transition-all duration-300"
+                >
+                  {isInputFocused ? (
+                    <div className="flex items-center w-[80vw] max-w-[320px] gap-2.5">
+                      <WandSparkles size={14} className="text-gray-400 shrink-0" />
+                      <input
+                        ref={mobileInputRef}
+                        type="text"
+                        placeholder="Describe vibe (e.g. Minimalist)..."
+                        value={aiPrompt}
+                        onChange={handlePromptChange}
+                        onBlur={() => setTimeout(() => setIsInputFocused(false), 200)}
+                        onKeyDown={(e) => { if (e.key === 'Enter') { spinGacha(); setIsInputFocused(false); } }}
+                        className="bg-transparent border-none outline-none text-[13px] font-medium text-white placeholder-gray-500 w-full"
+                      />
+                      <button onClick={() => { spinGacha(); setIsInputFocused(false); }} disabled={isSpinning} className="bg-[#a88922] text-white px-3 py-1.5 rounded-full text-[9px] font-bold uppercase tracking-widest flex items-center justify-center shrink-0 active:scale-95 transition-all min-w-[50px]">
+                        {isSpinning ? <Loader2 size={12} className="animate-spin" /> : 'SPIN'}
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      {/* Mobile Summary Pop-up Overlay */}
+                      <AnimatePresence>
+                        {showSummary && (
+                          <motion.div initial={{ opacity: 0, y: 10, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.9 }} className="absolute bottom-[calc(100%+16px)] left-0 right-0 mx-auto md:hidden w-[260px] bg-white rounded-2xl shadow-2xl border border-gray-100 p-4 z-[80] text-gray-900">
+                            <div className="flex justify-between items-center border-b border-gray-100 pb-2 mb-2">
+                              <span className="text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5"><Receipt size={12} strokeWidth={2.5} /> Summary</span>
+                              <button onClick={() => setShowSummary(false)} className="text-gray-400 p-1"><X size={12} strokeWidth={3} /></button>
+                            </div>
+                            <div className="flex flex-col gap-1.5 mb-3">
+                              {Object.keys(SLOT_ABBR).map(slot => (dockItems[slot] && selectedSlots[slot]) ? <div key={slot} className="flex justify-between text-[9px]"><span className="font-bold text-gray-500 uppercase">{slot}</span><span className="font-bold text-gray-900">฿{dockItems[slot].price.toLocaleString()}</span></div> : null)}
+                              {isFullSet && <div className="flex justify-between text-[9px] text-[#a88922] font-black mt-1"><span>DISC 25%</span><span>-฿{(selectedTotal - finalSetPrice).toLocaleString()}</span></div>}
+                            </div>
+                            <div className="flex justify-between items-end pt-2 border-t border-gray-100">
+                              <span className="text-[9px] font-bold text-gray-400 uppercase">Total</span>
+                              <span className="text-[14px] font-black text-gray-900">฿{finalSetPrice.toLocaleString()}</span>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+
+                      {/* Left: Actions (Magic Wand & Spin) */}
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button onClick={() => { setIsInputFocused(true); setTimeout(() => mobileInputRef.current?.focus(), 100); }} className="w-8 h-8 bg-white/10 hover:bg-white/20 rounded-full flex justify-center items-center text-white transition-colors">
+                          <WandSparkles size={14} />
+                        </button>
+                        <button onClick={spinGacha} disabled={isSpinning} className="px-4 h-8 bg-white text-black text-[10px] font-bold uppercase tracking-widest rounded-full flex justify-center items-center shadow-md active:scale-95 transition-all gap-1.5 group">
+                          {isSpinning ? <Loader2 size={12} className="animate-spin" /> : 'SPIN'}
+                        </button>
+                      </div>
+
+                      {/* Right: Price & Add/Save */}
+                      <div className="flex items-center gap-2.5">
+                        <div className="flex flex-col items-end cursor-pointer group" onClick={() => setShowSummary(!showSummary)}>
+                          <div className="flex items-center gap-1 mb-px">
+                            <span className="text-[8px] font-bold text-gray-300 group-hover:text-white transition-colors uppercase tracking-widest leading-none flex items-center gap-0.5">
+                              {totalSlotsCount >= 2 ? 'Full Vibe' : (selectedCount > 0 ? 'Selected' : 'Total')}
+                              <ChevronUp size={10} className={`transition-transform duration-300 ${showSummary ? 'rotate-180 text-white' : ''}`} />
+                            </span>
+                            {totalSlotsCount >= 2 && <span className="bg-red-500 text-white text-[7px] font-black px-1.5 py-[2px] rounded-[2px] leading-none ml-0.5">-25%</span>}
+                          </div>
+                          <div className="flex items-end gap-1.5">
+                            {totalSlotsCount >= 2 && <span className="text-[9px] text-gray-400 line-through leading-none mb-px">฿{dockTotal.toLocaleString()}</span>}
+                            <span className="text-[14px] font-black leading-none text-white group-hover:text-[#a88922] transition-colors">
+                              ฿{totalSlotsCount >= 2 ? fullSetPotentialPrice.toLocaleString() : selectedTotal.toLocaleString()}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {totalSlotsCount >= 2 ? (
+                            <>
+                              <button onClick={saveCurrentVibe} className="w-8 h-8 rounded-full flex justify-center items-center transition-all bg-[#a88922] text-white hover:bg-[#8a7019] active:scale-95 shadow-sm">
+                                <Bookmark size={12} strokeWidth={2.5}/>
+                              </button>
+                              <button onClick={() => handleAddDockToCart(true)} className="w-8 h-8 rounded-full flex justify-center items-center transition-all bg-white text-black hover:bg-gray-200 active:scale-95 shadow-sm">
+                                <ShoppingCart size={12} strokeWidth={2.5}/>
+                              </button>
+                            </>
+                          ) : selectedCount > 0 ? (
+                            <button onClick={() => handleAddDockToCart(false)} className="w-8 h-8 rounded-full flex justify-center items-center transition-all bg-white text-black hover:bg-gray-200 active:scale-95 shadow-sm">
+                              <ShoppingCart size={12} strokeWidth={2.5}/>
+                            </button>
+                          ) : null}
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* 🔴 MAIN DOCK CONTAINER: 1-Row Always (สี่เหลี่ยมขอบมน) */}
+            <div className="bg-white/90 backdrop-blur-3xl border border-gray-100 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)] rounded-2xl md:rounded-[2rem] p-2 md:p-2.5 flex items-center justify-center gap-1.5 md:gap-3 relative z-50 w-auto max-w-[96%] md:max-w-none mx-auto overflow-visible">
+
+              {/* 🔴 THE 5 HERO SLOTS */}
+              <div className="flex items-center justify-center gap-1.5 md:gap-2 relative shrink-0">
+                {SLOT_ORDER.map((slot) => {
+                  const item = dockItems[slot];
+                  const isSelected = selectedSlots[slot];
+                  const Icon = RPGSlotIcons[slot];
+                  const isTargetingThisSlot = hoveredEquipProductId && products.find(p => p.id === hoveredEquipProductId)?.slot === slot;
+                  const isCurrentlySpinning = isSpinning && activeSpunSlots.includes(slot);
+                  const isJustSpun = !isSpinning && lastSpunSlots.includes(slot) && !isManualOverride;
+
+                  return (
+                    <div key={slot} className="relative group" onMouseEnter={() => setHoveredSlot(slot)} onMouseLeave={() => setHoveredSlot(null)}>
+                      {/* ขยายขนาด Slot ให้ใหญ่ขึ้นสำหรับหน้าจอมือถือ */}
+                      <motion.div
+                        onClick={() => toggleSlotSelection(slot)} whileHover={item ? { y: -4, scale: 1.05 } : {}}
+                        className={`w-[60px] h-[60px] sm:w-[68px] sm:h-[68px] md:w-24 md:h-24 rounded-2xl md:rounded-[1.25rem] border-[1.5px] md:border-2 transition-all duration-300 cursor-pointer relative overflow-hidden flex items-center justify-center ${isTargetingThisSlot ? 'border-[#a88922] bg-white shadow-[0_0_20px_rgba(168,137,34,0.4)]' : item ? (isSelected ? 'border-black bg-white shadow-md' : 'border-gray-200 opacity-40 grayscale') : 'border-dashed border-gray-300 bg-gray-50/50'}`}
+                      >
+                        <AnimatePresence>
+                          {isCurrentlySpinning && (
+                            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-white/80 z-20 flex items-center justify-center backdrop-blur-sm">
+                              <Loader2 size={20} className="animate-spin text-black" strokeWidth={3} />
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+
+                        {isJustSpun && <motion.div initial={{ opacity: 1, scale: 1.2 }} animate={{ opacity: 0, scale: 2 }} transition={{ duration: 0.8 }} className="absolute inset-0 bg-[#a88922]/30 z-20 pointer-events-none" />}
+
+                        {item ? (
+                          <>
+                            <img src={item.image} alt={item.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                            {isSelected && (
+                              <div className="absolute top-1.5 right-1.5 md:top-2 md:right-2 bg-black text-white rounded-full p-0.5 md:p-1 shadow-md scale-75 md:scale-100">
+                                <Check size={10} strokeWidth={4} />
+                              </div>
+                            )}
+                          </>
+                        ) : (
+                          <div className="text-gray-300 flex flex-col items-center justify-center">
+                            <Icon />
+                            <span className="text-[7px] md:text-[9px] font-bold uppercase tracking-widest mt-1 opacity-50">{slot}</span>
+                          </div>
+                        )}
+
+                        {isTargetingThisSlot && (
+                          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 bg-[#a88922]/10 backdrop-blur-[2px] z-30 flex items-center justify-center">
+                            <Plus className="text-[#a88922]" size={24} strokeWidth={3} />
+                          </motion.div>
+                        )}
+                      </motion.div>
+
+                      <AnimatePresence>
+                        {item && hoveredSlot === slot && !isSpinning && (
+                          <motion.div initial={{ opacity: 0, y: 10, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 5, scale: 0.95 }} transition={{ duration: 0.15 }} className="absolute bottom-full mb-3 left-1/2 -translate-x-1/2 w-48 bg-black text-white rounded-xl p-3 shadow-2xl z-50 pointer-events-none">
+                            <p className="text-[9px] text-gray-400 font-bold uppercase tracking-widest mb-1">{item.slot}</p>
+                            <p className="text-[11px] font-medium leading-tight mb-2">{item.name}</p>
+                            <div className="flex justify-between items-center pt-2 border-t border-gray-800">
+                              <p className="text-xs font-bold text-[#a88922]">฿{item.price.toLocaleString()}</p>
+                              <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-sm ${isSelected ? 'bg-white text-black' : 'bg-gray-800 text-gray-400'}`}>{isSelected ? 'SELECTED' : 'UNSELECTED'}</span>
+                            </div>
+                            <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-black rotate-45"></div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+
+                      {item && (
+                        <button onClick={(e) => clearSlot(e, slot)} className="absolute -top-1.5 -right-1.5 md:-top-2 md:-right-2 w-5 h-5 md:w-6 md:h-6 bg-white border border-gray-200 text-gray-400 hover:text-red-500 hover:border-red-500 rounded-full flex justify-center items-center shadow-md opacity-0 group-hover:opacity-100 transition-all z-40 scale-90 md:scale-100">
+                          <X size={12} strokeWidth={3} />
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* 🔴 DESKTOP ACTIONS (Hidden on mobile) */}
+              <div className="hidden md:flex items-center gap-2 lg:gap-3 shrink-0 pl-1 lg:pl-2 border-l border-gray-200/50">
+                <button onClick={spinGacha} disabled={isSpinning} className="w-16 h-16 lg:w-[72px] lg:h-[72px] bg-black text-white rounded-2xl lg:rounded-[1.25rem] flex flex-col justify-center items-center gap-1 shadow-[0_10px_20px_rgba(0,0,0,0.2)] hover:shadow-[0_15px_30px_rgba(0,0,0,0.3)] hover:-translate-y-1 active:translate-y-0 transition-all group overflow-hidden relative">
+                  <div className="absolute inset-0 bg-gradient-to-tr from-white/0 via-white/20 to-white/0 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                  {isSpinning ? <Loader2 size={24} className="animate-spin" /> : <Dices size={24} strokeWidth={1.5} className="group-hover:rotate-12 transition-transform" />}
+                  <span className="text-[10px] font-black tracking-widest uppercase">Spin</span>
+                </button>
+
+                <div className="relative group/input" onMouseEnter={() => setIsInputHovered(true)} onMouseLeave={() => setIsInputHovered(false)}>
+                  <motion.div animate={{ width: isInputFocused || isInputHovered || aiPrompt ? (window.innerWidth >= 1024 ? 260 : 200) : 48 }} className="h-12 bg-gray-50 hover:bg-white border border-gray-200 rounded-full flex items-center overflow-hidden transition-colors shadow-inner">
+                    <div className="w-12 h-12 flex justify-center items-center shrink-0 text-gray-400">
+                      <WandSparkles size={18} />
+                    </div>
+                    <input
+                      type="text"
+                      placeholder="Describe your vibe (e.g. Minimalist Cafe)..."
+                      value={aiPrompt}
+                      onChange={handlePromptChange}
+                      onFocus={() => setIsInputFocused(true)}
+                      onBlur={() => setIsInputFocused(false)}
+                      onKeyDown={(e) => { if (e.key === 'Enter') spinGacha(); }}
+                      className="bg-transparent border-none outline-none text-xs font-medium text-gray-900 placeholder-gray-400 w-full pr-4 whitespace-nowrap"
+                    />
+                  </motion.div>
+                </div>
+
+                <div className="flex flex-col items-end pr-2 lg:pr-4 cursor-pointer group" onClick={() => setShowSummary(!showSummary)}>
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <span className="text-[10px] font-bold text-gray-400 group-hover:text-gray-700 transition-colors uppercase tracking-widest flex items-center gap-1">
+                      {totalSlotsCount >= 2 ? 'Full Vibe' : (selectedCount > 0 ? 'Selected Total' : 'Total')}
+                      <ChevronUp size={12} className={`transition-transform duration-300 ${showSummary ? 'rotate-180 text-gray-900' : ''}`} />
+                    </span>
+                    {totalSlotsCount >= 2 && <span className="bg-red-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-sm ml-0.5">-25% OFF</span>}
+                  </div>
+                  <div className="flex items-end gap-2">
+                    {totalSlotsCount >= 2 && <span className="text-[11px] text-gray-400 line-through font-medium mb-0.5">฿{dockTotal.toLocaleString()}</span>}
+                    <span className="text-xl lg:text-2xl font-bold text-gray-900 group-hover:text-[#a88922] transition-colors leading-none">
+                      ฿{totalSlotsCount >= 2 ? fullSetPotentialPrice.toLocaleString() : selectedTotal.toLocaleString()}
+                    </span>
+                  </div>
+                  <AnimatePresence>
+                    {showSummary && (
+                      <motion.div initial={{ opacity: 0, y: 10, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.95 }} className="absolute bottom-[calc(100%+24px)] right-0 w-[300px] bg-white rounded-2xl shadow-[0_20px_40px_rgba(0,0,0,0.1)] border border-gray-100 p-6 z-[80] cursor-default" onClick={e => e.stopPropagation()}>
+                        <div className="flex justify-between items-center border-b border-gray-100 pb-3 mb-4">
+                          <span className="text-[11px] font-black uppercase tracking-widest flex items-center gap-2 text-gray-900"><Receipt size={14} strokeWidth={2.5} /> Summary</span>
+                          <button onClick={() => setShowSummary(false)} className="text-gray-400 hover:text-black p-1"><X size={14} strokeWidth={3} /></button>
+                        </div>
+                        <div className="flex flex-col gap-2.5 mb-4">
+                          {Object.keys(SLOT_ABBR).map(slot => (dockItems[slot] && selectedSlots[slot]) ? <div key={slot} className="flex justify-between text-xs"><span className="font-bold text-gray-500 uppercase">{slot}</span><span className="font-bold text-gray-900">฿{dockItems[slot].price.toLocaleString()}</span></div> : null)}
+                          {isFullSet && <div className="flex justify-between text-xs text-[#a88922] font-black mt-2 pt-2 border-t border-dashed border-gray-200"><span>DISC 25%</span><span>-฿{(selectedTotal - finalSetPrice).toLocaleString()}</span></div>}
+                        </div>
+                        <div className="flex justify-between items-end pt-3 border-t border-gray-100">
+                          <span className="text-[10px] font-bold text-gray-400 uppercase">Total</span>
+                          <span className="text-[18px] font-black text-gray-900">฿{finalSetPrice.toLocaleString()}</span>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  {totalSlotsCount >= 2 ? (
+                    <>
+                      <button onClick={saveCurrentVibe} className="w-12 h-12 rounded-full flex justify-center items-center transition-all bg-[#a88922] text-white hover:bg-[#8a7019] hover:shadow-lg active:scale-95 group relative">
+                        <Bookmark size={18} strokeWidth={2}/>
+                        <span className="absolute -top-10 bg-black text-white text-[10px] px-2 py-1 rounded-sm opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none font-bold uppercase tracking-widest">Save Look</span>
+                      </button>
+                      <button onClick={() => handleAddDockToCart(true)} className="px-6 h-12 bg-black text-white text-[11px] font-bold uppercase tracking-widest rounded-full hover:bg-gray-900 hover:shadow-lg transition-all active:scale-[0.98] flex items-center gap-2">
+                        Add Full Vibe <ShoppingCart size={14} />
+                      </button>
+                    </>
+                  ) : selectedCount > 0 ? (
+                    <button onClick={() => handleAddDockToCart(false)} className="px-6 h-12 bg-black text-white text-[11px] font-bold uppercase tracking-widest rounded-full hover:bg-gray-900 hover:shadow-lg transition-all active:scale-[0.98] flex items-center gap-2">
+                      Add Selected <ShoppingCart size={14} />
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* 🔴 Sidebar Mini-Cart */}
-      <aside className={`fixed right-0 w-full md:w-[560px] z-[60] bg-white border-l border-gray-100 shadow-2xl flex flex-col transform ${isCartOpen ? 'translate-x-0' : 'translate-x-full'} ${transitionClass} ${showPrototypeBanner ? 'top-[36px] h-[calc(100vh-36px)]' : 'top-0 h-full'}`}>
+      <aside className={`fixed right-0 w-full md:w-[560px] z-[60] border-l border-gray-100 shadow-2xl flex flex-col transform ${isCartOpen ? 'translate-x-0' : 'translate-x-full'} ${transitionClass} ${showPrototypeBanner ? 'top-[36px] h-[calc(100vh-36px)]' : 'top-0 h-full'}`}>
+        
         <div className="flex items-center justify-between p-6 md:p-8 border-b border-gray-100 shrink-0">
-          <h2 className="text-sm font-bold uppercase tracking-widest text-gray-900 flex items-center gap-2">
-             <ShoppingCart size={16} /> 
-             Shopping Cart
-             <span className="bg-black text-white text-[10px] px-2 py-0.5 rounded-full ml-1">{cartTotalItems}</span>
+          <h2 className="text-base font-bold uppercase tracking-widest flex items-center gap-3 text-gray-900">
+            <ShoppingCart size={18} /> Cart Preview <span className="text-[11px] bg-gray-50 px-2.5 py-0.5 rounded-full text-gray-500 font-medium">{cartTotalItems}</span>
           </h2>
-          <button onClick={() => setIsCartOpen(false)} className="text-gray-400 hover:text-black transition-colors bg-gray-50 hover:bg-gray-100 p-2 rounded-full">
-            <X size={18} strokeWidth={2.5} />
-          </button>
+          <button onClick={() => setIsCartOpen(false)} className="p-2 hover:bg-gray-50 rounded-full transition-colors active:scale-90 text-gray-400 hover:text-gray-900"><X size={20} /></button>
         </div>
 
-        <div className="flex-1 overflow-y-auto hide-scrollbar p-6 md:p-8 flex flex-col gap-8 bg-white">
+        <div className="flex-1 overflow-y-auto p-6 md:p-8 flex flex-col gap-8 hide-scrollbar">
           {cartItems.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full text-gray-400">
-              <ShoppingCart size={48} strokeWidth={1} className="mb-4 opacity-50" />
-              <p className="text-sm font-medium uppercase tracking-widest text-black">Your cart is empty</p>
-              <p className="text-xs mt-2 text-center max-w-[250px] leading-relaxed">Discover our new arrivals and complete your vibe.</p>
-              <button onClick={() => {setIsCartOpen(false); setCurrentView('shop');}} className="mt-8 px-6 py-2.5 bg-gray-50 hover:bg-gray-100 text-gray-900 text-xs font-bold uppercase tracking-widest rounded-full transition-colors">Start Shopping</button>
+            <div className="flex flex-col items-center justify-center py-20 opacity-50">
+              <ShoppingCart size={48} strokeWidth={1} className="mb-4 text-gray-300" />
+              <p className="text-sm font-medium uppercase tracking-wider text-gray-400">Your cart is empty</p>
             </div>
           ) : (
             <LayoutGroup>
-              {cartItems.map((item, index) => {
-                 
-                 if (!item.type) {
-                    const isDiscounted = !!item.originalPrice;
-                    const itemTotal = item.price * item.quantity;
-                    const itemOriginalTotal = (item.originalPrice || item.price) * item.quantity;
+              <div className="flex flex-col gap-8">
+                {cartItems.map((item, idx) => {
+                  
+                  if (item.type === 'vibe') {
+                    const isExpanded = expandedCartVibes.includes(item.id);
+                    
+                    const currentDockTotal = item.items.reduce((s: any, sub: any) => s + (sub.price * (sub.quantity || 1)), 0);
+                    const currentOriginalTotal = item.items.reduce((s: any, sub: any) => s + ((sub.originalPrice || sub.price) * (sub.quantity || 1)), 0);
+                    const currentFinalPrice = Math.floor(currentDockTotal * 0.75); 
+                    const hasItemDiscounts = currentOriginalTotal > currentDockTotal; 
+                    
+                    const safeOriginalTotal = currentOriginalTotal || 0;
+                    const safeFinalPrice = currentFinalPrice || 0;
 
                     return (
-                      <motion.div layout key={`${item.id}-${item.selectedSize}-${index}`} className="flex gap-4 md:gap-5 group relative">
-                        <button onClick={() => removeCartItem(item.id, item.selectedSize, 'single')} className="absolute top-0 right-0 p-1 text-gray-300 hover:text-red-500 transition-colors z-10 bg-white rounded-bl-lg">
-                           <X size={14} strokeWidth={3}/>
-                        </button>
+                      <motion.div layout key={item.id} className="flex flex-col border-[1.5px] border-[#a88922] bg-white rounded-[1.5rem] shadow-sm relative group overflow-hidden">
+                         
+                         <motion.div layout="position" className="absolute top-0 right-0 w-32 h-32 bg-[#a88922]/10 blur-[30px] rounded-full pointer-events-none translate-x-1/2 -translate-y-1/2"></motion.div>
+                         
+                         <motion.div layout="position" className="absolute top-3 right-3 md:top-4 md:right-4 z-30 flex items-center gap-1.5">
+                            <div className="w-7 h-7 md:w-8 md:h-8 bg-white/90 backdrop-blur-sm border border-gray-200 rounded-full flex items-center justify-center text-gray-500 shadow-sm transition-transform cursor-pointer hover:bg-gray-50" onClick={(e) => { e.stopPropagation(); toggleExpandCartVibe(item.id); }}>
+                               <ChevronDown size={16} strokeWidth={2.5} className={`${isExpanded ? 'rotate-180' : ''} transition-transform`}/>
+                            </div>
+                            <button onClick={(e) => { e.stopPropagation(); removeCartItem(item.id, null, 'vibe-whole'); }} className="w-7 h-7 md:w-8 md:h-8 bg-white/90 backdrop-blur-sm border border-gray-200 rounded-full flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 shadow-sm transition-all">
+                               <Trash2 size={14} strokeWidth={2} />
+                            </button>
+                         </motion.div>
 
-                        <div className="w-24 h-32 md:w-28 md:h-36 bg-gray-50 rounded-sm overflow-hidden shrink-0 cursor-pointer" onClick={() => { setIsCartOpen(false); handleProductClick(item); }}>
-                           <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
-                        </div>
-                        <div className="flex flex-col flex-1 pt-0.5">
-                           <span className="text-[9px] text-gray-500 font-bold uppercase tracking-widest mb-1">{item.gender}</span>
-                           <h4 className="text-sm font-medium text-gray-900 leading-snug mb-1.5 cursor-pointer hover:text-gray-600 transition-colors pr-6" onClick={() => { setIsCartOpen(false); handleProductClick(item); }}>{item.name}</h4>
-                           <p className="text-[11px] text-gray-500 mb-0.5">Color: {item.color}</p>
-                           <p className="text-[11px] text-gray-500 mb-3">Size: {item.selectedSize}</p>
+                         <motion.div layout="position" className="bg-transparent p-4 md:p-5 flex gap-4 md:gap-5 relative z-10 cursor-pointer hover:bg-gray-50 transition-colors" onClick={() => toggleExpandCartVibe(item.id)}>
                            
-                           <div className="flex justify-between items-end mt-auto">
-                              <div className="inline-flex items-center gap-3 px-3 py-1.5 rounded-full border border-gray-200 bg-white shadow-sm">
-                                <button onClick={() => updateCartQuantity(item.id, -1, item.selectedSize, 'single')} className="text-gray-400 hover:text-gray-900 transition-colors"><Minus size={12} strokeWidth={2}/></button>
-                                <span className="text-[11px] font-bold w-4 text-center text-gray-900">{item.quantity}</span>
-                                <button onClick={() => updateCartQuantity(item.id, 1, item.selectedSize, 'single')} className="text-gray-400 hover:text-gray-900 transition-colors"><Plus size={12} strokeWidth={2}/></button>
+                           <motion.div layout="position" className="w-20 h-28 md:w-24 md:h-32 relative shrink-0">
+                             {item.items.slice(0, 3).reverse().map((subItem: any, sIdx: number) => (
+                                <div key={sIdx} className={`absolute inset-0 rounded-sm shadow-sm transition-all duration-300 bg-white border border-gray-100 ${sIdx === 0 ? 'rotate-6 translate-x-2 translate-y-2 opacity-60' : sIdx === 1 ? '-rotate-3 translate-x-1 opacity-80' : 'z-10 group-hover:-translate-y-1'}`} style={{ zIndex: sIdx }}>
+                                    <img src={subItem.image} className="w-full h-full object-cover rounded-sm" />
+                                    {sIdx === 2 && (
+                                      <div className="absolute top-1.5 left-1.5 bg-black text-[#a88922] text-[7px] md:text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-sm shadow-sm flex items-center gap-1 z-20">
+                                        <Bookmark size={8} strokeWidth={2.5} className="fill-[#a88922]"/> VIBE SET
+                                      </div>
+                                    )}
+                                </div>
+                             ))}
+                           </motion.div>
+
+                           <motion.div layout="position" className="flex-1 flex flex-col justify-center h-full py-0.5 gap-2">
+                              <div className="flex flex-col items-start w-full pr-16 md:pr-20"> 
+                                 <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                                    <span className="text-[10px] text-[#a88922] uppercase tracking-widest font-black flex items-center gap-1">
+                                      <Sparkles size={10} strokeWidth={2.5} /> Curated Set
+                                    </span>
+                                    {hasItemDiscounts && (
+                                      <div className="bg-red-600 text-white px-2 py-[3px] rounded-full animate-pulse shadow-sm shadow-red-500/30 flex items-center justify-center">
+                                         <span className="text-[7px] md:text-[8px] font-bold uppercase tracking-wider leading-none pt-[1px]">STACKED DISCOUNT!</span>
+                                      </div>
+                                    )}
+                                 </div>
+                                 <span className="text-[14px] md:text-[15px] font-black leading-snug text-gray-900 pr-2">{item.name}</span>
+                                 <div className="text-[10px] text-gray-500 mt-1">
+                                   <span>{item.items.reduce((s: any, sub: any) => s + (sub.quantity||1), 0)} Items Included</span>
+                                 </div>
                               </div>
-                              <div className="flex flex-col items-end">
-                                 {isDiscounted ? (
-                                    <>
-                                      <span className="text-sm font-bold text-red-600">฿{itemTotal.toLocaleString()}</span>
-                                      <span className="text-[10px] text-gray-400 line-through">฿{itemOriginalTotal.toLocaleString()}</span>
-                                    </>
-                                 ) : (
-                                    <span className="text-sm font-bold text-gray-900">฿{itemTotal.toLocaleString()}</span>
-                                 )}
+
+                              <div className="mt-auto flex items-end justify-end w-full pt-2">
+                                 <div className="flex flex-col items-end pr-2 md:pr-4">
+                                   <span className="text-[10px] text-gray-400 line-through leading-none mb-1">฿{safeOriginalTotal.toLocaleString()}</span>
+                                   <span className="text-[16px] md:text-[18px] font-black text-red-600 leading-none">฿{safeFinalPrice.toLocaleString()}</span>
+                                 </div>
                               </div>
-                           </div>
-                        </div>
+                           </motion.div>
+                         </motion.div>
+
+                         <AnimatePresence>
+                           {isExpanded && (
+                             <motion.div 
+                               variants={staggerContainer} initial="hidden" animate="visible" exit="hidden" 
+                               className="flex flex-col gap-6 pt-4 border-t border-[#a88922]/20 overflow-hidden bg-gray-50/50 px-4 md:px-5 pb-5"
+                             >
+                                {item.items.map((subItem: any, sIdx: number) => (
+                                  <motion.div variants={staggerItem} key={sIdx} className="flex gap-4 md:gap-5 items-start relative group/sub">
+                                     <button onClick={() => removeCartItem(subItem.id, subItem.selectedSize, 'vibe-subitem', item.id)} className="absolute top-0 right-0 p-1 text-gray-300 hover:text-red-500 transition-colors z-10">
+                                        <Trash2 size={16} strokeWidth={1.5} />
+                                     </button>
+                                     <div className="w-20 h-28 md:w-24 md:h-32 bg-white rounded-sm overflow-hidden border border-gray-200 shrink-0 relative">
+                                        <img src={subItem.image} className="w-full h-full object-cover" />
+                                     </div>
+                                     <div className="flex-1 flex flex-col h-full py-0.5">
+                                        <div className="flex items-center gap-1.5 mb-1 pr-6">
+                                           <span className="text-[8px] font-black uppercase tracking-[0.2em] text-[#a88922] bg-[#a88922]/10 px-1.5 py-[1px] rounded-sm">{subItem.slot}</span>
+                                           <span className="text-[9px] text-gray-400 font-semibold uppercase">REF. {subItem.sku}</span>
+                                        </div>
+                                        <h4 className="text-[13px] font-medium text-gray-900 leading-snug pr-6">{subItem.name}</h4>
+                                        <div className="flex flex-col gap-1 text-[11px] text-gray-500 mt-1.5 mb-1">
+                                           <span>Color: {subItem.color}</span>
+                                           <span>Size: {subItem.selectedSize}</span>
+                                        </div>
+                                        <div className="mt-auto flex justify-end w-full pt-1">
+                                           <div className="flex flex-col items-end gap-1.5">
+                                              <div className="flex flex-col items-end">
+                                                 {subItem.originalPrice && <span className="text-[10px] text-gray-400 line-through leading-none mb-0.5">฿{subItem.originalPrice.toLocaleString()}</span>}
+                                                 <span className={`text-[14px] font-semibold leading-none ${subItem.originalPrice ? 'text-red-600' : 'text-gray-900'}`}>฿{subItem.price.toLocaleString()}</span>
+                                              </div>
+                                              <div className="inline-flex items-center gap-3 px-3 py-1.5 rounded-full border border-gray-200 bg-white hover:bg-gray-50 transition-colors shadow-sm">
+                                                <button onClick={() => updateCartQuantity(subItem.id, -1, subItem.selectedSize, 'vibe-subitem', item.id)} className="text-gray-400 hover:text-gray-900 transition-colors"><Minus size={14} strokeWidth={1.5}/></button>
+                                                <span className="text-[12px] font-bold w-4 text-center text-gray-900">{subItem.quantity || 1}</span>
+                                                <button onClick={() => updateCartQuantity(subItem.id, 1, subItem.selectedSize, 'vibe-subitem', item.id)} className="text-gray-400 hover:text-gray-900 transition-colors"><Plus size={14} strokeWidth={1.5}/></button>
+                                              </div>
+                                           </div>
+                                        </div>
+                                     </div>
+                                  </motion.div>
+                                ))}
+                             </motion.div>
+                           )}
+                         </AnimatePresence>
                       </motion.div>
                     );
-                 }
+                  }
 
-                 const isExpanded = expandedCartVibes.includes(item.id);
-                 const vibeCurrentRawTotal = item.items.reduce((s, sub) => s + (sub.price * (sub.quantity || 1)), 0);
-                 const vibeDiscountPrice = Math.floor(vibeCurrentRawTotal * 0.75);
-                 const totalVibeSetPrice = vibeDiscountPrice * (item.quantity || 1);
-                 const totalVibeOriginalRaw = item.items.reduce((s, sub) => s + ((sub.originalPrice || sub.price) * (sub.quantity || 1)), 0) * (item.quantity || 1);
-
-                 return (
-                   <motion.div layout key={item.id} className="flex flex-col gap-4 p-4 md:p-5 border border-[#a88922]/30 bg-[#a88922]/5 rounded-xl relative shadow-sm">
-                     <button onClick={() => removeCartItem(item.id, null, 'vibe-whole')} className="absolute top-3 right-3 p-1.5 text-gray-400 hover:text-red-500 hover:bg-white rounded-full transition-all z-10">
-                        <X size={14} strokeWidth={3}/>
-                     </button>
-
-                     <div className="flex gap-4">
-                       <div className="w-20 h-24 bg-[#111] rounded-sm shrink-0 flex items-center justify-center relative overflow-hidden">
-                         <Layers size={24} className="text-[#a88922] relative z-10" />
-                       </div>
-                       <div className="flex flex-col flex-1 pt-0.5">
-                         <span className="text-[9px] text-[#a88922] font-black uppercase tracking-widest mb-1 flex items-center gap-1.5"><Sparkles size={10} /> Full Vibe Set</span>
-                         <h4 className="text-sm font-bold text-gray-900 leading-snug mb-1 pr-6">{item.name}</h4>
-                         <p className="text-[11px] text-gray-600 font-medium mb-3">{item.items.reduce((s, sub) => s + (sub.quantity || 1), 0)} Items</p>
-                         
-                         <div className="flex justify-between items-end mt-auto">
-                            <div className="inline-flex items-center gap-3 px-3 py-1.5 rounded-full border border-white bg-white shadow-sm">
-                              <button onClick={() => updateCartQuantity(null, -1, null, 'vibe-whole', item.id)} className="text-gray-400 hover:text-gray-900 transition-colors"><Minus size={12} strokeWidth={2}/></button>
-                              <span className="text-[11px] font-bold w-4 text-center text-gray-900">{item.quantity}</span>
-                              <button onClick={() => updateCartQuantity(null, 1, null, 'vibe-whole', item.id)} className="text-gray-400 hover:text-gray-900 transition-colors"><Plus size={12} strokeWidth={2}/></button>
-                            </div>
+                  return (
+                    <motion.div layout key={`${item.id}-${item.selectedSize}`} className="flex gap-5 md:gap-6 items-start group relative">
+                      <button onClick={() => removeCartItem(item.id, item.selectedSize, 'single')} className="absolute top-0 right-0 p-1 text-gray-300 hover:text-red-500 transition-colors z-10">
+                        <Trash2 size={16} strokeWidth={1.5} />
+                      </button>
+                      <div className="w-24 h-32 md:w-32 md:h-44 bg-gray-50 rounded-sm overflow-hidden border border-gray-100/50 shrink-0 relative">
+                        <img src={item.image} className="w-full h-full object-cover" />
+                      </div>
+                      <div className="flex-1 flex flex-col h-full py-1">
+                        <div className="flex justify-between items-start mb-1 pr-6">
+                          <span className="text-[10px] text-gray-400 uppercase tracking-widest font-semibold">REF. {item.sku}</span>
+                        </div>
+                        <span className="text-[14px] font-medium leading-snug text-gray-900 pr-8">{item.name}</span>
+                        <div className="flex flex-col gap-1.5 text-[11px] text-gray-500 mt-2 mb-3">
+                          <span>Color: {item.color}</span>
+                          <span>Size: {item.selectedSize || item.size}</span>
+                        </div>
+                        <div className="mt-auto flex justify-end w-full pt-2">
+                          <div className="flex flex-col items-end gap-1.5">
                             <div className="flex flex-col items-end">
-                               <div className="bg-red-50 text-red-600 border border-red-100 px-1.5 py-0.5 rounded-sm flex items-center mb-1">
-                                  <span className="text-[8px] font-black uppercase tracking-widest">Set Disc -25%</span>
-                               </div>
-                               <span className="text-sm font-bold text-gray-900">฿{totalVibeSetPrice.toLocaleString()}</span>
+                               {item.originalPrice && <span className="text-[10px] text-gray-400 line-through leading-none mb-0.5">฿{item.originalPrice.toLocaleString()}</span>}
+                               <span className={`text-[14px] font-semibold leading-none ${item.originalPrice ? 'text-red-600' : 'text-gray-900'}`}>฿{item.price.toLocaleString()}</span>
+                            </div>
+                            <div className="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full border border-gray-200 bg-white hover:bg-gray-50 transition-colors shadow-sm">
+                              <button onClick={() => updateCartQuantity(item.id, -1, item.selectedSize, 'single')} className="text-gray-400 hover:text-gray-900 transition-colors"><Minus size={14} strokeWidth={1.5}/></button>
+                              <span className="text-[12px] font-bold w-4 text-center text-gray-900">{item.quantity}</span>
+                              <button onClick={() => updateCartQuantity(item.id, 1, item.selectedSize, 'single')} className="text-gray-400 hover:text-gray-900 transition-colors"><Plus size={14} strokeWidth={1.5}/></button>
                             </div>
                          </div>
                        </div>
                      </div>
-
-                     <div className="pt-2 border-t border-[#a88922]/20">
-                        <button onClick={() => toggleExpandCartVibe(item.id)} className="text-[10px] font-bold uppercase tracking-widest text-gray-700 hover:text-black w-full text-left flex justify-between items-center py-1">
-                           {isExpanded ? 'Hide Items' : 'View Items'}
-                           {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                        </button>
-                        <AnimatePresence>
-                           {isExpanded && (
-                              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                                 <div className="flex flex-col gap-3 pt-3">
-                                    {item.items.map(subItem => (
-                                       <div key={`${subItem.id}-${subItem.selectedSize}`} className="flex justify-between items-center bg-white rounded-lg p-2.5 shadow-sm border border-white">
-                                          <div className="flex items-center gap-3">
-                                             <img src={subItem.image} className="w-10 h-12 object-cover rounded-sm" />
-                                             <div className="flex flex-col">
-                                                <span className="text-[8px] font-bold text-gray-400 uppercase tracking-widest mb-0.5">{subItem.slot}</span>
-                                                <span className="text-[11px] font-medium text-gray-900 line-clamp-1">{subItem.name}</span>
-                                                <span className="text-[9px] text-gray-500">Sz: {subItem.selectedSize}</span>
-                                             </div>
-                                          </div>
-                                          <div className="inline-flex items-center gap-2 px-2 py-1 rounded-full border border-gray-100 bg-gray-50">
-                                            <span className="text-[10px] font-bold w-3 text-center text-gray-600">{subItem.quantity || 1}</span>
-                                          </div>
-                                       </div>
-                                    ))}
-                                 </div>
-                              </motion.div>
-                           )}
-                        </AnimatePresence>
-                     </div>
-                   </motion.div>
-                 );
-              })}
+                    </motion.div>
+                  );
+                })}
+              </div>
             </LayoutGroup>
           )}
         </div>
@@ -2254,25 +2602,23 @@ export default function App() {
         <div className="p-6 md:p-8 border-t border-gray-100 bg-white shrink-0">
           <div className="flex flex-col gap-2 mb-4">
             <div className="flex justify-between text-xs text-gray-500 font-medium">
-               <span>Subtotal</span>
-               <span>฿{cartRawTotal.toLocaleString()}</span>
+              <span>Subtotal</span>
+              <span className="font-semibold text-gray-900">฿{cartRawTotal.toLocaleString()}</span>
             </div>
+            
             {cartItemDiscounts > 0 && (
-               <div className="flex justify-between text-xs text-red-500 font-medium">
-                  <span>Item Discounts</span>
-                  <span>-฿{cartItemDiscounts.toLocaleString()}</span>
-               </div>
+              <div className="flex justify-between text-xs text-red-500 font-medium">
+                <span>Item Discounts</span>
+                <span>-฿{cartItemDiscounts.toLocaleString()}</span>
+              </div>
             )}
+            
             {cartVibeDiscounts > 0 && (
-               <div className="flex justify-between text-xs text-red-500 font-bold">
-                  <span>Full Vibe Bonus (-25%)</span>
-                  <span>-฿{cartVibeDiscounts.toLocaleString()}</span>
-               </div>
+              <div className="flex justify-between text-xs text-red-600 font-bold">
+                <span>Full Vibe Bonus (-25%)</span>
+                <span>-฿{cartVibeDiscounts.toLocaleString()}</span>
+              </div>
             )}
-            <div className="flex justify-between text-xs text-gray-500 font-medium">
-               <span>Shipping</span>
-               <span>Free</span>
-            </div>
           </div>
 
           <div className="flex justify-between items-end mt-2 pt-4 border-t border-gray-100 mb-6">
@@ -2283,8 +2629,8 @@ export default function App() {
           <div className="flex flex-col gap-3">
             <button 
                onClick={() => { 
-                 setIsCartOpen(false); 
-                 setCurrentView('cart'); 
+                  setIsCartOpen(false); 
+                  setCurrentView('cart'); 
                }} 
                className={`w-full h-14 text-white text-sm font-bold uppercase tracking-widest rounded-full transition-all active:scale-[0.98] flex items-center justify-center gap-2 ${cartItems.length > 0 ? 'bg-black hover:bg-gray-900 shadow-md' : 'bg-gray-200 pointer-events-none'}`}
             >
@@ -2300,281 +2646,8 @@ export default function App() {
         </div>
       </aside>
 
-      {/* 🔴 VIBE DOCK (BOTTOM STICKY BAR) */}
-      <div className={`fixed bottom-0 left-0 w-full z-50 transition-all duration-500 ease-in-out pointer-events-none ${isDockExpanded ? 'translate-y-0' : 'translate-y-[120%]'}`}>
-        
-        <div className="pointer-events-auto max-w-[1600px] mx-auto px-2 sm:px-6 lg:px-20 pb-4 md:pb-8 flex flex-col items-center relative">
-
-          {/* 🔴 NOTIFICATION TOAST */}
-          <AnimatePresence>
-            {showNotification && (
-              <motion.div initial={{ opacity: 0, y: 20, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.95 }} className="absolute bottom-full mb-6 mx-auto bg-black text-white px-6 py-3 rounded-full flex items-center gap-3 shadow-2xl border border-gray-800 z-[100]">
-                <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center"><Check size={12} strokeWidth={3} className="text-black"/></div>
-                <span className="text-xs font-bold uppercase tracking-widest">{aiMessage}</span>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* 🔴 MOBILE FLOATING COMMERCE PILL (Dynamic Island Style) */}
-          <AnimatePresence>
-             {isDockExpanded && (
-                <motion.div
-                   initial={{ opacity: 0, y: 20, scale: 0.9 }}
-                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                   exit={{ opacity: 0, y: 10, scale: 0.9 }}
-                   transition={{ type: "spring", stiffness: 300, damping: 25 }}
-                   className="md:hidden flex items-center justify-between bg-[#111] backdrop-blur-2xl text-white px-4 py-2 rounded-full shadow-[0_10px_30px_rgba(0,0,0,0.2)] w-auto max-w-[95%] border border-white/10 relative z-40 mb-3 mx-auto gap-4 transition-all duration-300"
-                >
-                   {isInputFocused ? (
-                      <div className="flex items-center w-[80vw] max-w-[320px] gap-2.5">
-                         <WandSparkles size={14} className="text-gray-400 shrink-0" />
-                         <input 
-                            ref={mobileInputRef}
-                            type="text" 
-                            placeholder="Describe vibe (e.g. Minimalist)..." 
-                            value={aiPrompt}
-                            onChange={handlePromptChange}
-                            onBlur={() => setTimeout(() => setIsInputFocused(false), 200)}
-                            onKeyDown={(e) => { if (e.key === 'Enter') { spinGacha(); setIsInputFocused(false); } }}
-                            className="bg-transparent border-none outline-none text-[13px] font-medium text-white placeholder-gray-500 w-full"
-                         />
-                         <button onClick={() => { spinGacha(); setIsInputFocused(false); }} disabled={isSpinning} className="bg-[#a88922] text-white px-3 py-1.5 rounded-full text-[9px] font-bold uppercase tracking-widest flex items-center justify-center shrink-0 active:scale-95 transition-all min-w-[50px]">
-                            {isSpinning ? <Loader2 size={12} className="animate-spin" /> : 'SPIN'}
-                         </button>
-                      </div>
-                   ) : (
-                      <>
-                         {/* Mobile Summary Pop-up Overlay */}
-                         <AnimatePresence>
-                            {showSummary && (
-                               <motion.div initial={{ opacity: 0, y: 10, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.9 }} className="absolute bottom-[calc(100%+16px)] left-0 right-0 mx-auto md:hidden w-[260px] bg-white rounded-2xl shadow-2xl border border-gray-100 p-4 z-[80] text-gray-900">
-                                  <div className="flex justify-between items-center border-b border-gray-100 pb-2 mb-2">
-                                     <span className="text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5"><Receipt size={12} strokeWidth={2.5} /> Summary</span>
-                                     <button onClick={() => setShowSummary(false)} className="text-gray-400 p-1"><X size={12} strokeWidth={3} /></button>
-                                  </div>
-                                  <div className="flex flex-col gap-1.5 mb-3">
-                                     {Object.keys(SLOT_ABBR).map(slot => (dockItems[slot] && selectedSlots[slot]) ? <div key={slot} className="flex justify-between text-[9px]"><span className="font-bold text-gray-500 uppercase">{slot}</span><span className="font-bold text-gray-900">฿{dockItems[slot].price.toLocaleString()}</span></div> : null)}
-                                     {isFullSet && <div className="flex justify-between text-[9px] text-[#a88922] font-black mt-1"><span>DISC 25%</span><span>-฿{(selectedTotal - finalSetPrice).toLocaleString()}</span></div>}
-                                  </div>
-                                  <div className="flex justify-between items-end pt-2 border-t border-gray-100">
-                                     <span className="text-[9px] font-bold text-gray-400 uppercase">Total</span>
-                                     <span className="text-[14px] font-black text-gray-900">฿{finalSetPrice.toLocaleString()}</span>
-                                  </div>
-                               </motion.div>
-                            )}
-                         </AnimatePresence>
-
-                         {/* Left: Actions (Magic Wand & Spin) */}
-                         <div className="flex items-center gap-2 shrink-0">
-                            <button onClick={() => { setIsInputFocused(true); setTimeout(() => mobileInputRef.current?.focus(), 100); }} className="w-8 h-8 bg-white/10 hover:bg-white/20 rounded-full flex justify-center items-center text-white transition-colors">
-                               <WandSparkles size={14} />
-                            </button>
-                            <button onClick={spinGacha} disabled={isSpinning} className="px-4 h-8 bg-white text-black text-[10px] font-bold uppercase tracking-widest rounded-full flex justify-center items-center shadow-md active:scale-95 transition-all gap-1.5 group">
-                               {isSpinning ? <Loader2 size={12} className="animate-spin" /> : 'SPIN'}
-                            </button>
-                         </div>
-
-                         {/* Right: Price & Add/Save */}
-                         <div className="flex items-center gap-2.5">
-                            <div className="flex flex-col items-end cursor-pointer group" onClick={() => setShowSummary(!showSummary)}>
-                               <div className="flex items-center gap-1 mb-px">
-                                  <span className="text-[8px] font-bold text-gray-300 group-hover:text-white transition-colors uppercase tracking-widest leading-none flex items-center gap-0.5">
-                                     {totalSlotsCount >= 2 ? 'Full Vibe' : (selectedCount > 0 ? 'Selected' : 'Total')}
-                                     <ChevronUp size={10} className={`transition-transform duration-300 ${showSummary ? 'rotate-180 text-white' : ''}`} />
-                                  </span>
-                                  {totalSlotsCount >= 2 && <span className="bg-red-500 text-white text-[7px] font-black px-1.5 py-[2px] rounded-[2px] leading-none ml-0.5">-25%</span>}
-                               </div>
-                               <div className="flex items-end gap-1.5">
-                                  {totalSlotsCount >= 2 && <span className="text-[9px] text-gray-400 line-through leading-none mb-px">฿{dockTotal.toLocaleString()}</span>}
-                                  <span className="text-[14px] font-black leading-none text-white group-hover:text-[#a88922] transition-colors">
-                                     ฿{totalSlotsCount >= 2 ? fullSetPotentialPrice.toLocaleString() : selectedTotal.toLocaleString()}
-                                  </span>
-                               </div>
-                            </div>
-                            
-                            <div className="flex items-center gap-1.5 shrink-0">
-                               {totalSlotsCount >= 2 ? (
-                                  <>
-                                     <button onClick={saveCurrentVibe} className="w-8 h-8 rounded-full flex justify-center items-center transition-all bg-[#a88922] text-white hover:bg-[#8a7019] active:scale-95 shadow-sm">
-                                        <Bookmark size={12} strokeWidth={2.5}/>
-                                     </button>
-                                     <button onClick={() => handleAddDockToCart(true)} className="w-8 h-8 rounded-full flex justify-center items-center transition-all bg-white text-black hover:bg-gray-200 active:scale-95 shadow-sm">
-                                        <ShoppingCart size={12} strokeWidth={2.5}/>
-                                     </button>
-                                  </>
-                               ) : selectedCount > 0 ? (
-                                  <button onClick={() => handleAddDockToCart(false)} className="w-8 h-8 rounded-full flex justify-center items-center transition-all bg-white text-black hover:bg-gray-200 active:scale-95 shadow-sm">
-                                     <ShoppingCart size={12} strokeWidth={2.5}/>
-                                  </button>
-                               ) : null}
-                            </div>
-                         </div>
-                      </>
-                   )}
-                </motion.div>
-             )}
-          </AnimatePresence>
-
-          {/* 🔴 MAIN DOCK CONTAINER: 1-Row Always (สี่เหลี่ยมขอบมน) */}
-          <div className="bg-white/90 backdrop-blur-3xl border border-gray-100 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)] rounded-2xl md:rounded-[2rem] p-2 md:p-2.5 flex items-center justify-center gap-1.5 md:gap-3 relative z-50 w-auto max-w-[96%] md:max-w-none mx-auto overflow-visible">
-
-             {/* 🔴 THE 5 HERO SLOTS */}
-             <div className="flex items-center justify-center gap-1.5 md:gap-2 relative shrink-0">
-                {SLOT_ORDER.map((slot) => {
-                   const item = dockItems[slot];
-                   const isSelected = selectedSlots[slot];
-                   const Icon = RPGSlotIcons[slot];
-                   const isTargetingThisSlot = hoveredEquipProductId && products.find(p => p.id === hoveredEquipProductId)?.slot === slot;
-                   const isCurrentlySpinning = isSpinning && activeSpunSlots.includes(slot);
-                   const isJustSpun = !isSpinning && lastSpunSlots.includes(slot) && !isManualOverride;
-
-                   return (
-                     <div key={slot} className="relative group" onMouseEnter={() => setHoveredSlot(slot)} onMouseLeave={() => setHoveredSlot(null)}>
-                        {/* ขยายขนาด Slot ให้ใหญ่ขึ้นสำหรับหน้าจอมือถือ */}
-                        <motion.div 
-                           onClick={() => toggleSlotSelection(slot)} whileHover={item ? { y: -4, scale: 1.05 } : {}}
-                           className={`w-[60px] h-[60px] sm:w-[68px] sm:h-[68px] md:w-24 md:h-24 rounded-2xl md:rounded-[1.25rem] border-[1.5px] md:border-2 transition-all duration-300 cursor-pointer relative overflow-hidden flex items-center justify-center ${isTargetingThisSlot ? 'border-[#a88922] bg-white shadow-[0_0_20px_rgba(168,137,34,0.4)]' : item ? (isSelected ? 'border-black bg-white shadow-md' : 'border-gray-200 opacity-40 grayscale') : 'border-dashed border-gray-300 bg-gray-50/50'}`}
-                        >
-                           <AnimatePresence>
-                             {isCurrentlySpinning && (
-                               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-white/80 z-20 flex items-center justify-center backdrop-blur-sm">
-                                 <Loader2 size={20} className="animate-spin text-black" strokeWidth={3} />
-                               </motion.div>
-                             )}
-                           </AnimatePresence>
-
-                           {isJustSpun && <motion.div initial={{ opacity: 1, scale: 1.2 }} animate={{ opacity: 0, scale: 2 }} transition={{ duration: 0.8 }} className="absolute inset-0 bg-[#a88922]/30 z-20 pointer-events-none" />}
-
-                           {item ? (
-                             <>
-                               <img src={item.image} alt={item.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
-                               {isSelected && (
-                                 <div className="absolute top-1.5 right-1.5 md:top-2 md:right-2 bg-black text-white rounded-full p-0.5 md:p-1 shadow-md scale-75 md:scale-100">
-                                   <Check size={10} strokeWidth={4} />
-                                 </div>
-                               )}
-                             </>
-                           ) : (
-                             <div className="text-gray-300 flex flex-col items-center justify-center">
-                               <Icon />
-                               <span className="text-[7px] md:text-[9px] font-bold uppercase tracking-widest mt-1 opacity-50">{slot}</span>
-                             </div>
-                           )}
-
-                           {isTargetingThisSlot && (
-                             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 bg-[#a88922]/10 backdrop-blur-[2px] z-30 flex items-center justify-center">
-                               <Plus className="text-[#a88922]" size={24} strokeWidth={3} />
-                             </motion.div>
-                           )}
-                        </motion.div>
-
-                        <AnimatePresence>
-                           {item && hoveredSlot === slot && !isSpinning && (
-                              <motion.div initial={{ opacity: 0, y: 10, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 5, scale: 0.95 }} transition={{ duration: 0.15 }} className="absolute bottom-full mb-3 left-1/2 -translate-x-1/2 w-48 bg-black text-white rounded-xl p-3 shadow-2xl z-50 pointer-events-none">
-                                <p className="text-[9px] text-gray-400 font-bold uppercase tracking-widest mb-1">{item.slot}</p>
-                                <p className="text-[11px] font-medium leading-tight mb-2">{item.name}</p>
-                                <div className="flex justify-between items-center pt-2 border-t border-gray-800">
-                                   <p className="text-xs font-bold text-[#a88922]">฿{item.price.toLocaleString()}</p>
-                                   <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-sm ${isSelected ? 'bg-white text-black' : 'bg-gray-800 text-gray-400'}`}>{isSelected ? 'SELECTED' : 'UNSELECTED'}</span>
-                                </div>
-                                <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-black rotate-45"></div>
-                              </motion.div>
-                           )}
-                        </AnimatePresence>
-
-                        {item && (
-                          <button onClick={(e) => clearSlot(e, slot)} className="absolute -top-1.5 -right-1.5 md:-top-2 md:-right-2 w-5 h-5 md:w-6 md:h-6 bg-white border border-gray-200 text-gray-400 hover:text-red-500 hover:border-red-500 rounded-full flex justify-center items-center shadow-md opacity-0 group-hover:opacity-100 transition-all z-40 scale-90 md:scale-100">
-                             <X size={12} strokeWidth={3} />
-                          </button>
-                        )}
-                     </div>
-                   );
-                })}
-             </div>
-
-             {/* 🔴 DESKTOP ACTIONS (Hidden on mobile) */}
-             <div className="hidden md:flex items-center gap-2 lg:gap-3 shrink-0 pl-1 lg:pl-2 border-l border-gray-200/50">
-                <button onClick={spinGacha} disabled={isSpinning} className="w-16 h-16 lg:w-[72px] lg:h-[72px] bg-black text-white rounded-2xl lg:rounded-[1.25rem] flex flex-col justify-center items-center gap-1 shadow-[0_10px_20px_rgba(0,0,0,0.2)] hover:shadow-[0_15px_30px_rgba(0,0,0,0.3)] hover:-translate-y-1 active:translate-y-0 transition-all group overflow-hidden relative">
-                   <div className="absolute inset-0 bg-gradient-to-tr from-white/0 via-white/20 to-white/0 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                   {isSpinning ? <Loader2 size={24} className="animate-spin" /> : <Dices size={24} strokeWidth={1.5} className="group-hover:rotate-12 transition-transform" />}
-                   <span className="text-[10px] font-black tracking-widest uppercase">Spin</span>
-                </button>
-
-                <div className="relative group/input" onMouseEnter={() => setIsInputHovered(true)} onMouseLeave={() => setIsInputHovered(false)}>
-                   <motion.div animate={{ width: isInputFocused || isInputHovered || aiPrompt ? (window.innerWidth >= 1024 ? 260 : 200) : 48 }} className="h-12 bg-gray-50 hover:bg-white border border-gray-200 rounded-full flex items-center overflow-hidden transition-colors shadow-inner">
-                      <div className="w-12 h-12 flex justify-center items-center shrink-0 text-gray-400">
-                         <WandSparkles size={18} />
-                      </div>
-                      <input 
-                         type="text" 
-                         placeholder="Describe your vibe (e.g. Minimalist Cafe)..." 
-                         value={aiPrompt}
-                         onChange={handlePromptChange}
-                         onFocus={() => setIsInputFocused(true)}
-                         onBlur={() => setIsInputFocused(false)}
-                         onKeyDown={(e) => { if (e.key === 'Enter') spinGacha(); }}
-                         className="bg-transparent border-none outline-none text-xs font-medium text-gray-900 placeholder-gray-400 w-full pr-4 whitespace-nowrap"
-                      />
-                   </motion.div>
-                </div>
-
-                <div className="flex flex-col items-end pr-2 lg:pr-4 cursor-pointer group" onClick={() => setShowSummary(!showSummary)}>
-                   <div className="flex items-center gap-1.5 mb-1">
-                      <span className="text-[10px] font-bold text-gray-400 group-hover:text-gray-700 transition-colors uppercase tracking-widest flex items-center gap-1">
-                         {totalSlotsCount >= 2 ? 'Full Vibe' : (selectedCount > 0 ? 'Selected Total' : 'Total')}
-                         <ChevronUp size={12} className={`transition-transform duration-300 ${showSummary ? 'rotate-180 text-gray-900' : ''}`} />
-                      </span>
-                      {totalSlotsCount >= 2 && <span className="bg-red-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-sm ml-0.5">-25% OFF</span>}
-                   </div>
-                   <div className="flex items-end gap-2">
-                      {totalSlotsCount >= 2 && <span className="text-[11px] text-gray-400 line-through font-medium mb-0.5">฿{dockTotal.toLocaleString()}</span>}
-                      <span className="text-xl lg:text-2xl font-bold text-gray-900 group-hover:text-[#a88922] transition-colors leading-none">
-                         ฿{totalSlotsCount >= 2 ? fullSetPotentialPrice.toLocaleString() : selectedTotal.toLocaleString()}
-                      </span>
-                   </div>
-                   
-                   <AnimatePresence>
-                      {showSummary && (
-                         <motion.div initial={{ opacity: 0, y: 10, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.95 }} className="absolute bottom-[calc(100%+24px)] right-0 w-[300px] bg-white rounded-2xl shadow-[0_20px_40px_rgba(0,0,0,0.1)] border border-gray-100 p-6 z-[80] cursor-default" onClick={e => e.stopPropagation()}>
-                            <div className="flex justify-between items-center border-b border-gray-100 pb-3 mb-4">
-                               <span className="text-[11px] font-black uppercase tracking-widest flex items-center gap-2 text-gray-900"><Receipt size={14} strokeWidth={2.5} /> Summary</span>
-                               <button onClick={() => setShowSummary(false)} className="text-gray-400 hover:text-black p-1"><X size={14} strokeWidth={3} /></button>
-                            </div>
-                            <div className="flex flex-col gap-2.5 mb-4">
-                               {Object.keys(SLOT_ABBR).map(slot => (dockItems[slot] && selectedSlots[slot]) ? <div key={slot} className="flex justify-between text-xs"><span className="font-bold text-gray-500 uppercase">{slot}</span><span className="font-bold text-gray-900">฿{dockItems[slot].price.toLocaleString()}</span></div> : null)}
-                               {isFullSet && <div className="flex justify-between text-xs text-[#a88922] font-black mt-2 pt-2 border-t border-dashed border-gray-200"><span>DISC 25%</span><span>-฿{(selectedTotal - finalSetPrice).toLocaleString()}</span></div>}
-                            </div>
-                            <div className="flex justify-between items-end pt-3 border-t border-gray-100">
-                               <span className="text-[10px] font-bold text-gray-400 uppercase">Total</span>
-                               <span className="text-[18px] font-black text-gray-900">฿{finalSetPrice.toLocaleString()}</span>
-                            </div>
-                         </motion.div>
-                      )}
-                   </AnimatePresence>
-                </div>
-
-                <div className="flex items-center gap-2">
-                   {totalSlotsCount >= 2 ? (
-                      <>
-                         <button onClick={saveCurrentVibe} className="w-12 h-12 rounded-full flex justify-center items-center transition-all bg-[#a88922] text-white hover:bg-[#8a7019] hover:shadow-lg active:scale-95 group relative">
-                            <Bookmark size={18} strokeWidth={2}/>
-                            <span className="absolute -top-10 bg-black text-white text-[10px] px-2 py-1 rounded-sm opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none font-bold uppercase tracking-widest">Save Look</span>
-                         </button>
-                         <button onClick={() => handleAddDockToCart(true)} className="px-6 h-12 bg-black text-white text-[11px] font-bold uppercase tracking-widest rounded-full hover:bg-gray-900 hover:shadow-lg transition-all active:scale-[0.98] flex items-center gap-2">
-                            Add Full Vibe <ShoppingCart size={14} />
-                         </button>
-                      </>
-                   ) : selectedCount > 0 ? (
-                      <button onClick={() => handleAddDockToCart(false)} className="px-6 h-12 bg-black text-white text-[11px] font-bold uppercase tracking-widest rounded-full hover:bg-gray-900 hover:shadow-lg transition-all active:scale-[0.98] flex items-center gap-2">
-                         Add Selected <ShoppingCart size={14} />
-                      </button>
-                   ) : null}
-                </div>
-             </div>
-          </div>
-        </div>
-      </div>
       
+
     </div>
   );
 }
